@@ -5,6 +5,7 @@ library;
 import 'dart:io';
 import 'dart:async';
 import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart';
 import 'package:patch_parser/models/patch_models.dart';
 import 'package:patch_parser/engine/variable_context.dart';
 import 'package:patch_parser/services/dex_executor.dart';
@@ -815,10 +816,27 @@ Future<ExecutionSummary> executePatch(
   bool dryRun = false,
   void Function(String, String)? onLog,
 }) async {
+  // Resolve patch directory - handle bundled assets vs filesystem paths
+  String resolvedPatchDir;
+  if (patchDirectory != null) {
+    resolvedPatchDir = patchDirectory;
+  } else {
+    final filePath = patch.filePath.replaceAll('\\', '/');
+    if (filePath.startsWith('assets/patches/')) {
+      // Bundled asset - resolve to extracted cache directory
+      final tempDir = await getTemporaryDirectory();
+      final patchName = filePath.split('/')[2]; // Get patch folder name
+      resolvedPatchDir = '${tempDir.path}/patches/$patchName';
+    } else {
+      // Filesystem path - use parent directory
+      resolvedPatchDir = path.dirname(filePath);
+    }
+  }
+
   final executor = PatchExecutor(
     ExecutorOptions(
       workingDirectory: workingDirectory,
-      patchDirectory: patchDirectory ?? path.dirname(patch.filePath),
+      patchDirectory: resolvedPatchDir,
       dryRun: dryRun,
       onLog: onLog,
     ),

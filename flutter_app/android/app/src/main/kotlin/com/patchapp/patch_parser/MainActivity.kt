@@ -128,6 +128,13 @@ class MainActivity : FlutterActivity() {
         workingDir: String,
         param: String?
     ): String {
+        Log.d(TAG, "=== DEX Execution Start ===")
+        Log.d(TAG, "DEX path: $dexPath")
+        Log.d(TAG, "Main class: $mainClass")
+        Log.d(TAG, "Entrance: $entrance")
+        Log.d(TAG, "Working dir: $workingDir")
+        Log.d(TAG, "Param: $param")
+        
         val dexFile = File(dexPath)
         if (!dexFile.exists()) {
             throw Exception("DEX file not found: $dexPath")
@@ -140,6 +147,7 @@ class MainActivity : FlutterActivity() {
         }
 
         // Load DEX file
+        Log.d(TAG, "Loading DEX with DexClassLoader...")
         val classLoader = DexClassLoader(
             dexFile.absolutePath,
             optimizedDir.absolutePath,
@@ -148,42 +156,174 @@ class MainActivity : FlutterActivity() {
         )
 
         // Load the main class
+        Log.d(TAG, "Loading class: $mainClass")
         val loadedClass = classLoader.loadClass(mainClass)
+        Log.d(TAG, "Class loaded successfully")
         
-        // Create instance
-        val instance = loadedClass.getDeclaredConstructor(Context::class.java, String::class.java)
-            .newInstance(this, workingDir)
-
-        // Find and invoke the entrance method
+        // List available constructors for debugging
+        val constructors = loadedClass.declaredConstructors
+        Log.d(TAG, "Available constructors (${constructors.size}):")
+        constructors.forEach { c ->
+            Log.d(TAG, "  - ${c.parameterTypes.map { it.simpleName }}")
+        }
+        
+        // List available methods for debugging
         val methods = loadedClass.declaredMethods
-        var targetMethod: Method? = null
+        Log.d(TAG, "Available methods (${methods.size}):")
+        methods.forEach { m ->
+            Log.d(TAG, "  - ${m.name}(${m.parameterTypes.map { it.simpleName }})")
+        }
         
-        for (method in methods) {
-            if (method.name == entrance || method.name.contains(entrance, ignoreCase = true)) {
-                targetMethod = method
-                break
+        // Try to create instance with various constructors
+        val instance = tryCreateInstance(loadedClass, workingDir)
+        
+        // Find and invoke the entrance method
+        return tryInvokeMethod(loadedClass, instance, entrance, workingDir, param)
+    }
+    
+    private fun tryCreateInstance(clazz: Class<*>, workingDir: String): Any? {
+        Log.d(TAG, "Attempting to create instance...")
+        
+        // Try default constructor first
+        try {
+            val constructor = clazz.getDeclaredConstructor()
+            constructor.isAccessible = true
+            val instance = constructor.newInstance()
+            Log.d(TAG, "Created instance with default constructor")
+            return instance
+        } catch (e: Exception) {
+            Log.d(TAG, "Default constructor failed: ${e.message}")
+        }
+        
+        // Try String constructor (working dir)
+        try {
+            val constructor = clazz.getDeclaredConstructor(String::class.java)
+            constructor.isAccessible = true
+            val instance = constructor.newInstance(workingDir)
+            Log.d(TAG, "Created instance with String constructor")
+            return instance
+        } catch (e: Exception) {
+            Log.d(TAG, "String constructor failed: ${e.message}")
+        }
+        
+        // Try Context constructor
+        try {
+            val constructor = clazz.getDeclaredConstructor(Context::class.java)
+            constructor.isAccessible = true
+            val instance = constructor.newInstance(this)
+            Log.d(TAG, "Created instance with Context constructor")
+            return instance
+        } catch (e: Exception) {
+            Log.d(TAG, "Context constructor failed: ${e.message}")
+        }
+        
+        // Try Context + String constructor
+        try {
+            val constructor = clazz.getDeclaredConstructor(Context::class.java, String::class.java)
+            constructor.isAccessible = true
+            val instance = constructor.newInstance(this, workingDir)
+            Log.d(TAG, "Created instance with Context+String constructor")
+            return instance
+        } catch (e: Exception) {
+            Log.d(TAG, "Context+String constructor failed: ${e.message}")
+        }
+        
+        Log.d(TAG, "No suitable constructor found, will try static methods")
+        return null
+    }
+    
+    private fun tryInvokeMethod(
+        clazz: Class<*>,
+        instance: Any?,
+        entrance: String,
+        workingDir: String,
+        param: String?
+    ): String {
+        Log.d(TAG, "Looking for method: $entrance")
+        
+        // Find all methods that match the entrance name
+        val matchingMethods = clazz.declaredMethods.filter { 
+            it.name == entrance || it.name.equals(entrance, ignoreCase = true)
+        }
+        
+        Log.d(TAG, "Found ${matchingMethods.size} matching methods")
+        
+        for (method in matchingMethods) {
+            method.isAccessible = true
+            val paramTypes = method.parameterTypes
+            Log.d(TAG, "Trying method: ${method.name}(${paramTypes.map { it.simpleName }})")
+            
+            try {
+                val result = when {
+                    // No parameters
+                    paramTypes.isEmpty() -> {
+                        if (instance != null) method.invoke(instance)
+                        else method.invoke(null)
+                    }
+                    // Single String parameter
+                    paramTypes.size == 1 && paramTypes[0] == String::class.java -> {
+                        val arg = param ?: workingDir
+                        if (instance != null) method.invoke(instance, arg)
+                        else method.invoke(null, arg)
+                    }
+                    // Single boolean parameter
+                    paramTypes.size == 1 && (paramTypes[0] == Boolean::class.java || paramTypes[0] == java.lang.Boolean::class.java) -> {
+                        val boolArg = param?.lowercase() == "true"
+                        if (instance != null) method.invoke(instance, boolArg)
+                        else method.invoke(null, boolArg)
+                    }
+                    // Context parameter
+                    paramTypes.size == 1 && paramTypes[0] == Context::class.java -> {
+                        if (instance != null) method.invoke(instance, this)
+                        else method.invoke(null, this)
+                    }
+                    // Context + String
+                    paramTypes.size == 2 && paramTypes[0] == Context::class.java && paramTypes[1] == String::class.java -> {
+                        if (instance != null) method.invoke(instance, this, param ?: workingDir)
+                        else method.invoke(null, this, param ?: workingDir)
+                    }
+                    // Two strings
+                    paramTypes.size == 2 && paramTypes[0] == String::class.java && paramTypes[1] == String::class.java -> {
+                        if (instance != null) method.invoke(instance, workingDir, param ?: "")
+                        else method.invoke(null, workingDir, param ?: "")
+                    }
+                    else -> {
+                        Log.d(TAG, "Unsupported parameter types, skipping")
+                        continue
+                    }
+                }
+                
+                Log.d(TAG, "=== DEX Execution Success ===")
+                Log.d(TAG, "Method: ${method.name}, Result: $result")
+                return result?.toString() ?: "Executed successfully (no return value)"
+                
+            } catch (e: Exception) {
+                Log.e(TAG, "Method invocation failed: ${e.message}")
+                e.printStackTrace()
             }
         }
-
-        if (targetMethod == null) {
-            // Try to find a method that matches the entrance name pattern
-            targetMethod = loadedClass.getMethod(entrance)
-        }
-
-        if (targetMethod != null) {
-            targetMethod.isAccessible = true
-            val paramCount = targetMethod.parameterTypes.size
-            
-            val result = when (paramCount) {
-                0 -> targetMethod.invoke(instance)
-                1 -> targetMethod.invoke(instance, param)
-                else -> targetMethod.invoke(instance, *arrayOf(param))
+        
+        // If no matching methods found, try to find any public method
+        Log.d(TAG, "No direct match, trying case-insensitive search...")
+        for (method in clazz.declaredMethods) {
+            if (method.name.contains(entrance, ignoreCase = true)) {
+                Log.d(TAG, "Found partial match: ${method.name}")
+                method.isAccessible = true
+                try {
+                    val result = if (method.parameterTypes.isEmpty()) {
+                        if (instance != null) method.invoke(instance) else method.invoke(null)
+                    } else {
+                        continue
+                    }
+                    Log.d(TAG, "=== DEX Execution Success (partial match) ===")
+                    return result?.toString() ?: "Executed successfully"
+                } catch (e: Exception) {
+                    Log.e(TAG, "Partial match failed: ${e.message}")
+                }
             }
-            
-            Log.d(TAG, "DEX execution completed: $mainClass.$entrance")
-            return result?.toString() ?: "Executed successfully"
-        } else {
-            throw Exception("Method not found: $entrance in $mainClass")
         }
+        
+        throw Exception("Could not invoke method '$entrance' in class '${clazz.name}'. " +
+            "Available methods: ${clazz.declaredMethods.map { it.name }}")
     }
 }
