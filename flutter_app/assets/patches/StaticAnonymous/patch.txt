@@ -1,0 +1,227 @@
+[MIN_ENGINE_VER]
+2
+[AUTHOR]
+HTC 600
+[PACKAGE]
+*
+
+[ADD_FILES]
+TARGET:
+smali/com/htc/htc600/htc600for4pda/DeviceID.smali
+SOURCE:
+DeviceID.smali
+[/ADD_FILES]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    invoke-virtual \{([pv]\d+)\}, Landroid/telephony/TelephonyManager;->getDeviceId\(\)Ljava/lang/String;
+REGEX:
+true
+REPLACE:
+invoke-static {}, Lcom/htc/htc600/htc600for4pda/DeviceID;->DevicecID()Ljava/lang/String;
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    invoke-virtual \{([pv]\d+)\}, Landroid/net/wifi/WifiInfo;->getMacAddress\(\)Ljava/lang/String;
+REGEX:
+true
+REPLACE:
+invoke-static {}, Lcom/htc/htc600/htc600for4pda/DeviceID;->DevicecID()Ljava/lang/String;
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    const-string ([pv]\d+), \"android_id\"\n\n    invoke-static \{([pv]\d+), ([pv]\d+)\}, Landroid/provider/Settings\$Secure;->getString\(Landroid/content/ContentResolver;Ljava/lang/String;\)Ljava/lang/String;
+REGEX:
+true
+REPLACE:
+invoke-static {}, Lcom/htc/htc600/htc600for4pda/DeviceID;->DevicecID()Ljava/lang/String;
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    const-string ([pv]\d+), "bluetooth_address"\n\n    invoke-static \{([pv]\d+), ([pv]\d+)\}, Landroid/provider/Settings\$Secure;->getString\(Landroid/content/ContentResolver;Ljava/lang/String;\)Ljava/lang/String;
+REGEX:
+true
+REPLACE:
+invoke-static {}, Lcom/htc/htc600/htc600for4pda/DeviceID;->DevicecID()Ljava/lang/String;
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    iget-object ([pv]\d+), ([pv]\d+), L(\S+);->ip:Ljava/lang/String;
+REGEX:
+true
+REPLACE:
+invoke-static {}, Lcom/htc/htc600/htc600for4pda/DeviceID;->DevicecID()Ljava/lang/String;
+
+    move-result-object ${GROUP1}
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    invoke-virtual \{([pv]\d+)\}, Landroid/net/wifi/WifiInfo;->getBSSID\(\)Ljava/lang/String;
+REGEX:
+true
+REPLACE:
+invoke-static {}, Lcom/htc/htc600/htc600for4pda/DeviceID;->DevicecID()Ljava/lang/String;
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    sget-object ([pv]\d+), Landroid/os/Build;->MODEL:Ljava/lang/String;
+REGEX:
+true
+REPLACE:
+invoke-static {}, Lcom/htc/htc600/htc600for4pda/DeviceID;->DevicecID()Ljava/lang/String;
+
+    move-result-object ${GROUP1}
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    sget-object ([pv]\d+), Landroid/os/Build;->BRAND:Ljava/lang/String;
+REGEX:
+true
+REPLACE:
+invoke-static {}, Lcom/htc/htc600/htc600for4pda/DeviceID;->DevicecID()Ljava/lang/String;
+
+    move-result-object ${GROUP1}
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    sget-object ([pv]\d+), Landroid/os/Build;->DEVICE:Ljava/lang/String;
+REGEX:
+true
+REPLACE:
+invoke-static {}, Lcom/htc/htc600/htc600for4pda/DeviceID;->DevicecID()Ljava/lang/String;
+
+    move-result-object ${GROUP1}
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    sget-object ([pv]\d+), Landroid/os/Build;->BOARD:Ljava/lang/String;
+REGEX:
+true
+REPLACE:
+invoke-static {}, Lcom/htc/htc600/htc600for4pda/DeviceID;->DevicecID()Ljava/lang/String;
+
+    move-result-object ${GROUP1}
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    sget-object ([pv]\d+), Landroid/os/Build;->SERIAL:Ljava/lang/String;
+REGEX:
+true
+REPLACE:
+invoke-static {}, Lcom/htc/htc600/htc600for4pda/DeviceID;->DevicecID()Ljava/lang/String;
+
+         move-result-object ${GROUP1}
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    sget-object ([pv]\d+), Landroid/os/Build;->MANUFACTURER:Ljava/lang/String;
+REGEX:
+true
+REPLACE:
+invoke-static {}, Lcom/htc/htc600/htc600for4pda/DeviceID;->DevicecID()Ljava/lang/String;
+
+         move-result-object ${GROUP1}
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    sget-object ([pv]\d+), Landroid/os/Build;->PRODUCT:Ljava/lang/String;
+REGEX:
+true
+REPLACE:
+invoke-static {}, Lcom/htc/htc600/htc600for4pda/DeviceID;->DevicecID()Ljava/lang/String;
+
+         move-result-object ${GROUP1}
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    invoke-virtual \{([pv]\d+)\}, Landroid/telephony/TelephonyManager;->getNetworkOperatorName\(\)Ljava/lang/String;
+REGEX:
+true
+REPLACE:
+invoke-static {}, Lcom/htc/htc600/htc600for4pda/DeviceID;->DevicecID()Ljava/lang/String;
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    invoke-virtual \{([pv]\d+)\}, Landroid/telephony/TelephonyManager;->getNetworkOperator\(\)Ljava/lang/String;
+REGEX:
+true
+REPLACE:
+invoke-static {}, Lcom/htc/htc600/htc600for4pda/DeviceID;->DevicecID()Ljava/lang/String;
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    invoke-virtual \{([pv]\d+)\}, Landroid/telephony/TelephonyManager;->getSubscriberId\(\)Ljava/lang/String;
+REGEX:
+true
+REPLACE:
+invoke-static {}, Lcom/htc/htc600/htc600for4pda/DeviceID;->DevicecID()Ljava/lang/String;
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    invoke-virtual \{([pv]\d+)\}, Landroid/telephony/TelephonyManager;->getSimSerialNumber\(\)Ljava/lang/String;
+REGEX:
+true
+REPLACE:
+invoke-static {}, Lcom/htc/htc600/htc600for4pda/DeviceID;->DevicecID()Ljava/lang/String;
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    invoke-virtual \{([pv]\d+)\}, Landroid/bluetooth/BluetoothAdapter;->getAddress\(\)Ljava/lang/String;
+REGEX:
+true
+REPLACE:
+invoke-static {}, Lcom/htc/htc600/htc600for4pda/DeviceID;->DevicecID()Ljava/lang/String;
+[/MATCH_REPLACE]

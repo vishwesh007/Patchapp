@@ -1,0 +1,129 @@
+.class public Lcom/nh/Utils;
+.super Ljava/lang/Object;
+
+.method public static ClearApplicationData([MAIN_ACTIVITY])V
+    .registers 9
+
+    [TARGET_DIRS]
+
+    const/4 v2, 0x0
+
+    move v1, v2
+
+    :goto_1b
+    array-length v0, v3
+
+    if-lt v1, v0, :cond_1f
+
+    return-void
+
+    :cond_1f
+    aget-object v4, v3, v1
+
+    new-instance v5, Ljava/util/Stack;
+
+    invoke-direct {v5}, Ljava/util/Stack;-><init>()V
+
+    new-instance v0, Ljava/io/File;
+
+    invoke-direct {v0, v4}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v5, v0}, Ljava/util/Stack;->push(Ljava/lang/Object;)Ljava/lang/Object;
+
+    :cond_2e
+    :goto_2e
+    invoke-virtual {v5}, Ljava/util/Stack;->empty()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_38
+
+    add-int/lit8 v0, v1, 0x1
+
+    move v1, v0
+
+    goto :goto_1b
+
+    :cond_38
+    invoke-virtual {v5}, Ljava/util/Stack;->pop()Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ljava/io/File;
+
+    invoke-virtual {v0}, Ljava/io/File;->getAbsolutePath()Ljava/lang/String;
+
+    move-result-object v6
+
+    const-string v7, ""
+
+    invoke-virtual {v6, v4, v7}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+
+    move-result-object v6
+
+    const-string v7, "/Android/data/"
+
+    invoke-virtual {v4, v7}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v7
+
+    if-eqz v7, :cond_75
+
+    const-string v7, ".*([EXCEPT_PATHS_EXTERNAL]).*"
+
+    invoke-virtual {v6, v7}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
+
+    move-result v6
+
+    if-nez v6, :cond_2e
+
+    :cond_58
+    invoke-virtual {v0}, Ljava/io/File;->isDirectory()Z
+
+    move-result v6
+
+    if-eqz v6, :cond_7e
+
+    invoke-virtual {v0}, Ljava/io/File;->listFiles()[Ljava/io/File;
+
+    move-result-object v6
+
+    array-length v6, v6
+
+    if-lez v6, :cond_7e
+
+    invoke-virtual {v0}, Ljava/io/File;->listFiles()[Ljava/io/File;
+
+    move-result-object v6
+
+    move v0, v2
+
+    :goto_6a
+    array-length v7, v6
+
+    if-ge v0, v7, :cond_2e
+
+    aget-object v7, v6, v0
+
+    invoke-virtual {v5, v7}, Ljava/util/Stack;->push(Ljava/lang/Object;)Ljava/lang/Object;
+
+    add-int/lit8 v0, v0, 0x1
+
+    goto :goto_6a
+
+    :cond_75
+    const-string v7, ".*([EXCEPT_PATHS_ROOT]).*"
+
+    invoke-virtual {v6, v7}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
+
+    move-result v6
+
+    if-eqz v6, :cond_58
+
+    goto :goto_2e
+
+    :cond_7e
+    invoke-virtual {v0}, Ljava/io/File;->delete()Z
+
+    goto :goto_2e
+.end method

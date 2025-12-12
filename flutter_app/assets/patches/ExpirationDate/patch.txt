@@ -1,0 +1,41 @@
+
+[MIN_ENGINE_VER]
+2
+[AUTHOR]
+SaWSeM
+[PACKAGE]
+ALL
+
+
+
+[ADD_FILES]
+TARGET:
+smali
+EXTRACT:
+true
+SOURCE:
+ExpirationDate.zip
+[/ADD_FILES]
+
+
+
+[MATCH_REPLACE]
+TARGET:
+[LAUNCHER_ACTIVITIES]
+MATCH:
+\.method (.+) onCreate\(Landroid/os/Bundle;\)V\n    \.registers (\d+)
+REGEX:
+true
+REPLACE:
+.method ${GROUP1} onCreate(Landroid/os/Bundle;)V
+    .registers ${GROUP2}
+    
+new-instance v0, Lees/yrtm/haurak/iahoitpnxyucbaslqoyv;
+
+    invoke-direct {v0, p0}, Lees/yrtm/haurak/iahoitpnxyucbaslqoyv;-><init>(Landroid/content/Context;)V
+
+    invoke-virtual {v0}, Lees/yrtm/haurak/iahoitpnxyucbaslqoyv;->jxay()V
+
+[/MATCH_REPLACE]
+
+

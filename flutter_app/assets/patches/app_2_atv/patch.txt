@@ -1,0 +1,43 @@
+[MIN_ENGINE_VER]
+2
+[AUTHOR]
+dreamer... 
+[PACKAGE]
+*
+
+# add banner
+# 320x180
+
+[ADD_FILES]
+TARGET:
+res/drawable/banner.png
+SOURCE:
+banner.png
+[/ADD_FILES]
+
+# edit manifest
+
+[MATCH_REPLACE]
+TARGET:
+AndroidManifest.xml
+MATCH:
+<category android:name="android.intent.category.LAUNCHER" />
+REGEX:
+true
+REPLACE:
+<category android:name="android.intent.category.LAUNCHER" />
+<category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+AndroidManifest.xml
+MATCH:
+<application
+REGEX:
+true
+REPLACE:
+<uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+	<uses-feature android:name="android.software.leanback" android:required="true" />
+<application android:banner="@drawable/banner"
+[/MATCH_REPLACE]

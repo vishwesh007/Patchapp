@@ -1,0 +1,53 @@
+[MIN_ENGINE_VER]
+2
+
+[AUTHOR]
+No_Hammer
+
+[PACKAGE]
+*
+
+[EXECUTE_DEX]
+SCRIPT:
+    a
+SMALI_NEEDED:
+    true
+MAIN_CLASS:
+    a
+ENTRANCE:
+    a
+PARAM:
+    true,all,
+    exceptRootPaths [
+        lib2,
+        files/important.file,
+        
+    ],
+    exceptExternalPaths [
+        lib,
+        files/important.file,
+        
+    ]
+[/EXECUTE_DEX]
+
+[MATCH_REPLACE]
+TARGET:
+    [LAUNCHER_ACTIVITIES]
+MATCH:
+\.class
+REGEX:
+    true
+REPLACE:
+.class
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+    smali*/Utils.smali
+MATCH:
+\.class
+REGEX:
+    true
+REPLACE:
+.class
+[/MATCH_REPLACE]

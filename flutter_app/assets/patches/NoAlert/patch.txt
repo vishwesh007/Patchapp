@@ -1,0 +1,194 @@
+[MATCH_REPLACE]
+TARGET:
+smali*com/android/facebook/ads.smali
+MATCH:
+\.method public static get\(Landroid/content/Context;\)V[\s\S]*?\.end method
+REGEX:
+true
+REPLACE:
+.method public static get(Landroid/content/Context;)V
+    .registers 1
+        
+    return-void
+.end method
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    \binvoke-static/range\s\{p0\s\.\.\sp0\},\sLiV/BhpIsaPsqxMxk/eWKwjKtRTHbzJghg;->dBiheMtpseieGpofpvW\(Landroid/app/Activity;\)V.*
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    \binvoke-static/range\s\{p0\s\.\.\sp0\},\sLcom/CiM/pBzHnLNkiqVvtTHwSglKmElq/dRKMji;->WKjxuPzSQLmilPNemTLYwCOiSIIJuCWzoaVfiJyBfQsYRABjNlXrV\(Landroid/content/Context;\)V.*
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    \binvoke-virtual/range\s\{p0\s\.\.\sp0\},\sLcom/unity3d/player/UnityPlayerActivity;->Start\(\)Z.*
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    \binvoke-static\s\{p0,\sv0\},\sLapkeditor/Utils;->showToast\(Landroid/content/Context;Ljava/lang/String;\)V.*
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    \binvoke-static\s\{p0,\sv0\},\sLapkeditor/Utils;->showToast\(Landroid/content/Context;Ljava/lang/String;\)V.*
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    \binvoke-static/range\s\{p0\s\.\.\sp0\},\sLī/ìí/l;->w\(Landroid/content/Context;\)Lī/ìí/l;.*
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    \binvoke-static/range\s\{p0\s\.\.\sp0\},\sLī/ìí/0up;->up\(Landroid/content/Context;\)Lī/ìí/0up;.*
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    \binvoke-static/range\s\{p0\s\.\.\sp0\},\sLī/ìí/l;->w\(Landroid/content/Context;\)Lī/ìí/l;.*
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    invoke-static \{([pv]\d+)\}, Lcom/android/supports/ۦۖۧ;->ۦۖ۫\(Landroid/content/Context\;\)V
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    \binvoke-static\s\{p0\},\sLcom/android/facebook/ads;->get\(Landroid/content/Context;\)V.*
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    \binvoke-static/range\s\{p0\s\.\.\sp0\},\sLl/app/start;->get\(Landroid/content/Context;\)V.*
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    \binvoke-static\s\{p0\},\sLl/app/start;->get\(Landroid/content/Context;\)V.*
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    invoke-static/range \{[vp]\d+ .. [vp]\d+\}, Ll/app/start;->get\(Landroid/content/Context;\)V
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    invoke-static/range \{[vp]\d+ .. [vp]\d+\}, LiVmuMiOqDzUPIFdQDWJ;->siRgmnAMWMcRXYWSativuAGwwCiSBPXassVPCDEXfARqTBq\(Landroid/content/Context;\)V
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    invoke-static/range \{[vp]\d+ .. [vp]\d+\}, Lcom/idogOV/SFJvZ/pRYhDCkEijLSrhmjKdAOAmo/tDPKoeytghy;->FBoqUlSuaNYoOkvgrKvDeYoAnYSEmUmJltbHnJtPQrXceavBg\(Landroid/content/Context;\)V
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    invoke-static \{([pv]\d+)\}, LbotX/mod/p/ۦۖۧ;->ۦۖ۫\(Landroid/content/Context;\)V
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    invoke-static \{([pv]\d+)\}, Lheyleecher/\$1you;->get\(Landroid/content/Context;\)V
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+    invoke-static \{([pv]\d+)\}, Lcom/ZackModz/msg/MyDialog\;->ShowMyMsg\(Landroid/content/Context;\)V
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]

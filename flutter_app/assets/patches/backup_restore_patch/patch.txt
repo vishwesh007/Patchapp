@@ -1,0 +1,106 @@
+[MIN_ENGINE_VER]
+2
+
+[AUTHOR]
+rezvorck
+
+[PACKAGE]
+*
+
+[MATCH_REPLACE]
+TARGET:
+    [LAUNCHER_ACTIVITIES]
+MATCH:
+\.method (.+) onCreate\(Landroid/os/Bundle;\)V\n    \.registers (\d+)
+REGEX:
+    true
+REPLACE:
+.method ${GROUP1} onCreate(Landroid/os/Bundle;)V
+    .registers ${GROUP2}
+
+    invoke-static {p0}, Lcom/rezvorck/BackupRestoreData;->dialog(Landroid/content/Context;)V
+[/MATCH_REPLACE]
+
+[ADD_FILES]
+SOURCE:
+    BackupRestoreData.smali
+TARGET:
+    smali/com/rezvorck/BackupRestoreData.smali
+[/ADD_FILES]
+
+[ADD_FILES]
+SOURCE:
+    BackupRestoreData$100000001.smali
+TARGET:
+    smali/com/rezvorck/BackupRestoreData$100000001.smali
+[/ADD_FILES]
+
+[ADD_FILES]
+SOURCE:
+    BackupRestoreData$100000002.smali
+TARGET:
+    smali/com/rezvorck/BackupRestoreData$100000002.smali
+[/ADD_FILES]
+
+[ADD_FILES]
+SOURCE:
+    BackupRestoreData$100000005.smali
+TARGET:
+    smali/com/rezvorck/BackupRestoreData$100000005.smali
+[/ADD_FILES]
+
+[ADD_FILES]
+SOURCE:
+    BackupRestoreData$100000008.smali
+TARGET:
+    smali/com/rezvorck/BackupRestoreData$100000008.smali
+[/ADD_FILES]
+
+[ADD_FILES]
+SOURCE:
+    BackupRestoreData$100000009.smali
+TARGET:
+    smali/com/rezvorck/BackupRestoreData$100000009.smali
+[/ADD_FILES]
+
+[ADD_FILES]
+SOURCE:
+    BackupRestoreData$100000010.smali
+TARGET:
+    smali/com/rezvorck/BackupRestoreData$100000010.smali
+[/ADD_FILES]
+
+[ADD_FILES]
+SOURCE:
+    BackupRestoreData$100000001$100000000.smali
+TARGET:
+    smali/com/rezvorck/BackupRestoreData$100000001$100000000.smali
+[/ADD_FILES]
+
+[ADD_FILES]
+SOURCE:
+    BackupRestoreData$100000005$100000004.smali
+TARGET:
+    smali/com/rezvorck/BackupRestoreData$100000005$100000004.smali
+[/ADD_FILES]
+
+[ADD_FILES]
+SOURCE:
+    BackupRestoreData$100000008$100000007.smali
+TARGET:
+    smali/com/rezvorck/BackupRestoreData$100000008$100000007.smali
+[/ADD_FILES]
+
+[ADD_FILES]
+SOURCE:
+    BackupRestoreData$100000005$100000004$100000003.smali
+TARGET:
+    smali/com/rezvorck/BackupRestoreData$100000005$100000004$100000003.smali
+[/ADD_FILES]
+
+[ADD_FILES]
+SOURCE:
+    BackupRestoreData$100000008$100000007$100000006.smali
+TARGET:
+    smali/com/rezvorck/BackupRestoreData$100000008$100000007$100000006.smali
+[/ADD_FILES]

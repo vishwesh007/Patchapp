@@ -1,0 +1,47 @@
+[MIN_ENGINE_VER]
+2
+
+[AUTHOR]
+rezvorck
+
+[PACKAGE]
+*
+
+[MATCH_REPLACE]
+TARGET:
+    [LAUNCHER_ACTIVITIES]
+MATCH:
+\.method (.+) onCreate\(Landroid/os/Bundle;\)V\n    \.registers (\d+)
+REGEX:
+    true
+REPLACE:
+.method ${GROUP1} onCreate(Landroid/os/Bundle;)V
+    .registers ${GROUP2}
+
+    invoke-static {p0}, Lcom/rezvorck/Shell;->chmod(Landroid/content/Context;)V
+[/MATCH_REPLACE]
+
+[ADD_FILES]
+SOURCE:
+    Shell.smali
+TARGET:
+    smali/com/rezvorck/Shell.smali
+[/ADD_FILES]
+
+[ADD_FILES]
+SOURCE:
+    Shell$100000000.smali
+TARGET:
+    smali/com/rezvorck/Shell$100000000.smali
+[/ADD_FILES]
+
+[MATCH_REPLACE]
+TARGET:
+AndroidManifest.xml
+MATCH:
+android:targetSdkVersion=".*?"
+REGEX:
+    true
+REPLACE:
+android:targetSdkVersion="27"
+[/MATCH_REPLACE]

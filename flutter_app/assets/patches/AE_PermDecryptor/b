@@ -1,0 +1,706 @@
+.class public LNo_Hammer/Perm;
+.super Ljava/lang/Object;
+
+# static fields
+.field public static a:Z
+
+.field public static b:Z
+
+.field public static c:I
+
+.field private static final d:[Ljava/lang/String;
+
+.field public static f:Z
+
+
+# direct methods
+.method static constructor <clinit>()V
+    .registers 14
+
+    const/4 v0, 0x7
+
+    new-array v13, v0, [Ljava/lang/String;
+
+    const/4 v6, 0x0
+
+    const-string v2, "\u0004O\u0002]X<*Z\u0001\u0005CT<tC\u000b\u0019\u000e\\!cX\u000b\u001eJ\u0007!fG\u0001J\f\u0015a,\u0015MU\u0000\u0016\u0013q(\u001dOK.)F\u0005\u0019I\u0013\u001csX\r\u0019I\u0006\u0006#XV\u0003\u0010o\u0012I\u0011\u0005\\X!sk\u0014\u0007BT,f^\r\u0018@\u0005\nIZ\u00107"
+
+    invoke-virtual {v2}, Ljava/lang/String;->length()I
+
+    move-result v0
+
+    const/16 v7, 0x28
+
+    const/4 v1, -0x1
+
+    move v3, v1
+
+    :goto_e
+    add-int/lit8 v8, v3, 0x1
+
+    add-int v1, v8, v7
+
+    invoke-virtual {v2, v8, v1}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+
+    move-result-object v3
+
+    const/4 v1, -0x1
+
+    move v4, v1
+
+    move-object v5, v3
+
+    :goto_19
+    invoke-virtual {v5}, Ljava/lang/String;->toCharArray()[C
+
+    move-result-object v1
+
+    array-length v3, v1
+
+    const/4 v5, 0x0
+
+    const/4 v9, 0x1
+
+    if-gt v3, v9, :cond_3b
+
+    :cond_22
+    move v9, v5
+
+    move-object v10, v1
+
+    move-object v11, v1
+
+    move v12, v5
+
+    :goto_26
+    aget-char v5, v10, v9
+
+    rem-int/lit8 v1, v12, 0x7
+
+    packed-switch v1, :pswitch_data_8e
+
+    const/4 v1, 0x7
+
+    :goto_2e
+    xor-int/2addr v1, v5
+
+    int-to-char v1, v1
+
+    aput-char v1, v10, v9
+
+    add-int/lit8 v5, v12, 0x1
+
+    if-nez v3, :cond_3a
+
+    move v9, v3
+
+    move-object v10, v11
+
+    move v12, v5
+
+    goto :goto_26
+
+    :cond_3a
+    move-object v1, v11
+
+    :cond_3b
+    if-gt v3, v5, :cond_22
+
+    new-instance v3, Ljava/lang/String;
+
+    invoke-direct {v3, v1}, Ljava/lang/String;-><init>([C)V
+
+    invoke-virtual {v3}, Ljava/lang/String;->intern()Ljava/lang/String;
+
+    move-result-object v3
+
+    packed-switch v4, :pswitch_data_9e
+
+    add-int/lit8 v1, v6, 0x1
+
+    aput-object v3, v13, v6
+
+    add-int v3, v8, v7
+
+    if-ge v3, v0, :cond_57
+
+    invoke-virtual {v2, v3}, Ljava/lang/String;->charAt(I)C
+
+    move-result v7
+
+    move v6, v1
+
+    goto :goto_e
+
+    :cond_57
+    const-string v2, "K\n\u0013\\R&c\u0004\u0005\u0007^\u0013\u000ed^\r\u0001GI6SB\u0016\u0012OY\u0013q(\u001dOK.)F\u0005\u0019I\u0013\u001csX\r\u0019I\u0006"
+
+    invoke-virtual {v2}, Ljava/lang/String;->length()I
+
+    move-result v0
+
+    const/16 v3, 0x1a
+
+    const/4 v4, -0x1
+
+    :goto_60
+    add-int/lit8 v8, v4, 0x1
+
+    add-int v4, v8, v3
+
+    invoke-virtual {v2, v8, v4}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+
+    move-result-object v5
+
+    const/4 v4, 0x0
+
+    move v6, v1
+
+    move v7, v3
+
+    goto :goto_19
+
+    :pswitch_6c  #0x0
+    add-int/lit8 v1, v6, 0x1
+
+    aput-object v3, v13, v6
+
+    add-int v4, v8, v7
+
+    if-ge v4, v0, :cond_79
+
+    invoke-virtual {v2, v4}, Ljava/lang/String;->charAt(I)C
+
+    move-result v3
+
+    goto :goto_60
+
+    :cond_79
+    sput-object v13, LNo_Hammer/Perm;->d:[Ljava/lang/String;
+
+    return-void
+
+    :pswitch_7c  #0x0
+    const/16 v1, 0x2a
+
+    goto :goto_2e
+
+    :pswitch_7f  #0x1
+    const/16 v1, 0x64
+
+    goto :goto_2e
+
+    :pswitch_82  #0x2
+    const/16 v1, 0x77
+
+    goto :goto_2e
+
+    :pswitch_85  #0x3
+    const/16 v1, 0x2e
+
+    goto :goto_2e
+
+    :pswitch_88  #0x4
+    const/16 v1, 0x3d
+
+    goto :goto_2e
+
+    :pswitch_8b  #0x5
+    const/16 v1, 0x4f
+
+    goto :goto_2e
+
+    :pswitch_data_8e
+    .packed-switch 0x0
+        :pswitch_7c  #00000000
+        :pswitch_7f  #00000001
+        :pswitch_82  #00000002
+        :pswitch_85  #00000003
+        :pswitch_88  #00000004
+        :pswitch_8b  #00000005
+    .end packed-switch
+
+    :pswitch_data_9e
+    .packed-switch 0x0
+        :pswitch_6c  #00000000
+    .end packed-switch
+.end method
+
+.method public static a()Landroid/content/Context;
+    .registers 4
+
+    const/4 v1, 0x0
+
+    sget-object v0, LNo_Hammer/Perm;->d:[Ljava/lang/String;
+
+    const/4 v2, 0x5
+
+    aget-object v2, v0, v2
+
+    invoke-static {v2}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+
+    move-result-object v2
+
+    const/4 v3, 0x3
+
+    aget-object v0, v0, v3
+
+    const/4 v3, 0x0
+
+    new-array v3, v3, [Ljava/lang/Class;
+
+    invoke-virtual {v2, v0, v3}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+
+    move-result-object v2
+
+    move-object v0, v1
+
+    check-cast v0, Ljava/lang/Object;
+
+    check-cast v1, [Ljava/lang/Object;
+
+    invoke-virtual {v2, v0, v1}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Landroid/app/Application;
+
+    invoke-virtual {v0}, Landroid/content/ContextWrapper;->getApplicationContext()Landroid/content/Context;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method public static a(Ljava/lang/String;)V
+    .registers 15
+
+    const/4 v12, 0x1
+
+    const/4 v2, 0x0
+
+    sget-boolean v5, LNo_Hammer/Perm;->f:Z
+
+    invoke-static {}, LNo_Hammer/Perm;->a()Landroid/content/Context;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+
+    move-result-object v3
+
+    sget-object v0, LNo_Hammer/Perm;->d:[Ljava/lang/String;
+
+    aget-object v0, v0, v2
+
+    invoke-static {v0}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
+
+    move-result-object v0
+
+    sget-boolean v6, LNo_Hammer/Perm;->a:Z
+
+    new-instance v7, Ljava/io/File;
+
+    invoke-direct {v7, p0}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    new-instance v1, Ljava/util/Scanner;
+
+    invoke-direct {v1, v7}, Ljava/util/Scanner;-><init>(Ljava/io/File;)V
+
+    new-instance v4, Ljava/util/HashMap;
+
+    invoke-direct {v4}, Ljava/util/HashMap;-><init>()V
+
+    new-instance v8, Ljava/util/HashMap;
+
+    invoke-direct {v8}, Ljava/util/HashMap;-><init>()V
+
+    :cond_2a
+    :goto_2a
+    invoke-virtual {v1}, Ljava/util/Scanner;->hasNextLine()Z
+
+    move-result v9
+
+    if-nez v9, :cond_ab
+
+    invoke-virtual {v1}, Ljava/util/Scanner;->close()V
+
+    if-nez v6, :cond_2a
+
+    invoke-virtual {v4}, Ljava/util/HashMap;->entrySet()Ljava/util/Set;
+
+    move-result-object v0
+
+    check-cast v0, Ljava/util/Collection;
+
+    invoke-interface {v0}, Ljava/util/Collection;->iterator()Ljava/util/Iterator;
+
+    move-result-object v4
+
+    :cond_3f
+    :goto_3f
+    invoke-interface {v4}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v0
+
+    :cond_43
+    if-nez v0, :cond_ca
+
+    invoke-virtual {v8}, Ljava/util/HashMap;->values()Ljava/util/Collection;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Ljava/util/Collection;->toArray()[Ljava/lang/Object;
+
+    move-result-object v0
+
+    if-nez v6, :cond_ce
+
+    invoke-virtual {v8}, Ljava/util/HashMap;->size()I
+
+    move-result v1
+
+    :try_start_53
+    sget-object v3, LNo_Hammer/Perm;->d:[Ljava/lang/String;
+
+    const/4 v4, 0x6
+
+    aget-object v4, v3, v4
+
+    invoke-static {v4}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+    :try_end_5b
+    .catch Ljava/lang/ClassNotFoundException; {:try_start_53 .. :try_end_5b} :catch_134
+
+    move-result-object v4
+
+    invoke-static {v0, v1, v4}, Ljava/util/Arrays;->copyOf([Ljava/lang/Object;ILjava/lang/Class;)[Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, [Ljava/lang/String;
+
+    invoke-virtual {v8}, Ljava/util/HashMap;->keySet()Ljava/util/Set;
+
+    move-result-object v1
+
+    invoke-interface {v1}, Ljava/util/Set;->toArray()[Ljava/lang/Object;
+
+    move-result-object v1
+
+    invoke-virtual {v8}, Ljava/util/HashMap;->size()I
+
+    move-result v4
+
+    const/4 v8, 0x1
+
+    :try_start_6f
+    aget-object v3, v3, v8
+
+    invoke-static {v3}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+    :try_end_74
+    .catch Ljava/lang/ClassNotFoundException; {:try_start_6f .. :try_end_74} :catch_13f
+
+    move-result-object v3
+
+    invoke-static {v1, v4, v3}, Ljava/util/Arrays;->copyOf([Ljava/lang/Object;ILjava/lang/Class;)[Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, [Ljava/lang/String;
+
+    new-instance v8, Ljava/util/Scanner;
+
+    invoke-direct {v8, v7}, Ljava/util/Scanner;-><init>(Ljava/io/File;)V
+
+    new-instance v4, Ljava/lang/StringBuffer;
+
+    invoke-direct {v4}, Ljava/lang/StringBuffer;-><init>()V
+
+    :cond_85
+    :goto_85
+    :try_start_85
+    invoke-virtual {v8}, Ljava/util/Scanner;->hasNextLine()Z
+    :try_end_88
+    .catch Ljava/lang/ClassNotFoundException; {:try_start_85 .. :try_end_88} :catch_a5
+
+    move-result v3
+
+    if-nez v3, :cond_14a
+
+    if-nez v5, :cond_175
+
+    if-nez v6, :cond_85
+
+    invoke-virtual {v4}, Ljava/lang/StringBuffer;->toString()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v8}, Ljava/util/Scanner;->close()V
+
+    :goto_96
+    array-length v4, v0
+
+    if-lt v2, v4, :cond_169
+
+    new-instance v0, Ljava/io/FileWriter;
+
+    invoke-direct {v0, v7}, Ljava/io/FileWriter;-><init>(Ljava/io/File;)V
+
+    invoke-virtual {v0, v3}, Ljava/io/Writer;->append(Ljava/lang/CharSequence;)Ljava/io/Writer;
+
+    invoke-virtual {v0}, Ljava/io/OutputStreamWriter;->flush()V
+
+    return-void
+
+    :catch_a5
+    move-exception v0
+
+    :try_start_a6
+    throw v0
+    :try_end_a7
+    .catch Ljava/lang/ClassNotFoundException; {:try_start_a6 .. :try_end_a7} :catch_a7
+
+    :catch_a7
+    move-exception v0
+
+    :try_start_a8
+    throw v0
+    :try_end_a9
+    .catch Ljava/lang/ClassNotFoundException; {:try_start_a8 .. :try_end_a9} :catch_a9
+
+    :catch_a9
+    move-exception v0
+
+    throw v0
+
+    :cond_ab
+    invoke-virtual {v1}, Ljava/util/Scanner;->nextLine()Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-virtual {v0, v9}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
+
+    move-result-object v10
+
+    if-nez v5, :cond_2a
+
+    if-nez v6, :cond_2a
+
+    :try_start_b7
+    invoke-virtual {v10}, Ljava/util/regex/Matcher;->find()Z
+    :try_end_ba
+    .catch Ljava/lang/ClassNotFoundException; {:try_start_b7 .. :try_end_ba} :catch_c6
+
+    move-result v11
+
+    if-eqz v11, :cond_2a
+
+    invoke-virtual {v10, v12}, Ljava/util/regex/Matcher;->group(I)Ljava/lang/String;
+
+    move-result-object v10
+
+    invoke-virtual {v4, v9, v10}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    goto/16 :goto_2a
+
+    :catch_c6
+    move-exception v0
+
+    :try_start_c7
+    throw v0
+    :try_end_c8
+    .catch Ljava/lang/ClassNotFoundException; {:try_start_c7 .. :try_end_c8} :catch_c8
+
+    :catch_c8
+    move-exception v0
+
+    throw v0
+
+    :cond_ca
+    invoke-interface {v4}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v0
+
+    :cond_ce
+    check-cast v0, Ljava/util/Map$Entry;
+
+    invoke-interface {v0}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Ljava/lang/String;
+
+    invoke-interface {v0}, Ljava/util/Map$Entry;->getValue()Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ljava/lang/String;
+
+    const/4 v9, 0x0
+
+    :try_start_dd
+    invoke-virtual {v3, v0, v9}, Landroid/content/pm/PackageManager;->getPermissionInfo(Ljava/lang/String;I)Landroid/content/pm/PermissionInfo;
+
+    move-result-object v9
+
+    invoke-virtual {v9, v3}, Landroid/content/pm/PackageItemInfo;->loadLabel(Landroid/content/pm/PackageManager;)Ljava/lang/CharSequence;
+
+    move-result-object v9
+
+    invoke-interface {v9}, Ljava/lang/CharSequence;->toString()Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-virtual {v0, v9}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v6, :cond_43
+
+    if-nez v0, :cond_3f
+
+    new-instance v0, Ljava/lang/StringBuffer;
+
+    invoke-direct {v0}, Ljava/lang/StringBuffer;-><init>()V
+
+    new-instance v10, Ljava/lang/StringBuffer;
+
+    invoke-direct {v10}, Ljava/lang/StringBuffer;-><init>()V
+
+    new-instance v11, Ljava/lang/StringBuffer;
+
+    invoke-direct {v11}, Ljava/lang/StringBuffer;-><init>()V
+
+    sget-object v12, LNo_Hammer/Perm;->d:[Ljava/lang/String;
+
+    const/4 v13, 0x2
+
+    aget-object v13, v12, v13
+
+    invoke-virtual {v11, v13}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
+
+    move-result-object v11
+
+    invoke-virtual {v11, v9}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
+
+    move-result-object v9
+
+    invoke-virtual {v9}, Ljava/lang/StringBuffer;->toString()Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-virtual {v10, v9}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
+
+    move-result-object v9
+
+    const/4 v10, 0x4
+
+    aget-object v10, v12, v10
+
+    invoke-virtual {v9, v10}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
+
+    move-result-object v9
+
+    invoke-virtual {v9}, Ljava/lang/StringBuffer;->toString()Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-virtual {v0, v9}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
+
+    move-result-object v0
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuffer;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {v8, v1, v0}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    :try_end_12f
+    .catch Ljava/lang/Exception; {:try_start_dd .. :try_end_12f} :catch_131
+
+    goto/16 :goto_3f
+
+    :catch_131
+    move-exception v0
+
+    goto/16 :goto_3f
+
+    :catch_134
+    move-exception v0
+
+    new-instance v1, Ljava/lang/NoClassDefFoundError;
+
+    invoke-virtual {v0}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-direct {v1, v0}, Ljava/lang/NoClassDefFoundError;-><init>(Ljava/lang/String;)V
+
+    throw v1
+
+    :catch_13f
+    move-exception v0
+
+    new-instance v1, Ljava/lang/NoClassDefFoundError;
+
+    invoke-virtual {v0}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-direct {v1, v0}, Ljava/lang/NoClassDefFoundError;-><init>(Ljava/lang/String;)V
+
+    throw v1
+
+    :cond_14a
+    move-object v3, v4
+
+    :goto_14b
+    new-instance v9, Ljava/lang/StringBuffer;
+
+    invoke-direct {v9}, Ljava/lang/StringBuffer;-><init>()V
+
+    invoke-virtual {v8}, Ljava/util/Scanner;->nextLine()Ljava/lang/String;
+
+    move-result-object v10
+
+    invoke-virtual {v9, v10}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
+
+    move-result-object v9
+
+    invoke-static {}, Ljava/lang/System;->lineSeparator()Ljava/lang/String;
+
+    move-result-object v10
+
+    invoke-virtual {v9, v10}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
+
+    move-result-object v9
+
+    invoke-virtual {v9}, Ljava/lang/StringBuffer;->toString()Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-virtual {v3, v9}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
+
+    goto/16 :goto_85
+
+    :cond_169
+    aget-object v4, v1, v2
+
+    aget-object v5, v0, v2
+
+    invoke-virtual {v3, v4, v5}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+
+    move-result-object v3
+
+    add-int/lit8 v2, v2, 0x1
+
+    goto/16 :goto_96
+
+    :cond_175
+    move-object v3, v4
+
+    goto :goto_14b
+.end method

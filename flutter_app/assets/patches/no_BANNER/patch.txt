@@ -1,0 +1,43 @@
+
+# визуальное скрытие баннеров гугл в разметке
+
+[MIN_ENGINE_VER]
+2
+
+[AUTHOR]
+MaXiMuS
+
+[MATCH_REPLACE]
+TARGET:
+res/layout*/*.xml
+MATCH:
+(<\S*[^<]*) (android:id=\"@id/(?:[Aa][Dd][Ss]\w*|[Bb][Aa][Nn][Nn][Ee][Rr]\w*|[Aa][Dd][Vv][Ii][Ee][Ww]\w*|[Aa][Dd][Vv][Ii][Ee][Ww]\w*)\") (android:visibility=\"\w+\" android:layout_.+=\".+nt\") (.*\s?/>)
+REGEX:
+true
+REPLACE:
+${GROUP1} ${GROUP2} android:visibility="gone" android:layout_width="0.0dip" android:layout_height="0.0dip" ${GROUP4}
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+res/layout*/*.xml
+MATCH:
+(<\S*[^<]*) (android:id=\"@id/(?:[Aa][Dd][Ss]\w*|[Bb][Aa][Nn][Nn][Ee][Rr]\w*|[Aa][Dd][Vv][Ii][Ee][Ww]\w*|[Aa][Dd][Vv][Ii][Ee][Ww]\w*)\") (android:layout_.+=\".+nt\") (.*\s?/>)
+REGEX:
+true
+REPLACE:
+${GROUP1} ${GROUP2} android:visibility="gone" android:layout_width="0.0dip" android:layout_height="0.0dip" ${GROUP4}
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+const/(\d+) ([pv]\d+), 0x(\d+)\n\n    invoke-virtual \{([pv]\d+), ([pv]\d+)\}, Lcom/google/android/gms/ads/AdView;->setVisibility\(I\)V
+REGEX:
+true
+REPLACE:
+    const ${GROUP2}, 0x8
+
+    invoke-virtual {${GROUP4}, ${GROUP2}}, Lcom/google/android/gms/ads/AdView;->setVisibility(I)V
+[/MATCH_REPLACE]

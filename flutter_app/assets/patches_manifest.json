@@ -1,0 +1,288 @@
+{
+  "version": 1,
+  "generatedAt": "2025-12-12T12:32:53.769116Z",
+  "patchCount": 37,
+  "patches": [
+    {
+      "name": "AE_PermDecryptor",
+      "files": [
+        "a",
+        "b",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "AddNewIds",
+      "files": [
+        "a.dex",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "AntiAnalytics7",
+      "files": [
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "Anti_Analytics_2023 (1)",
+      "files": [
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "AppClone",
+      "files": [
+        "classes.dex",
+        "instruments.zip",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "AppClone_full",
+      "files": [
+        "classes.dex",
+        "instruments.zip",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "AutoCloseApp",
+      "files": [
+        "AutoCloseApp.zip",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "BackupTool_b11",
+      "files": [
+        "BackupTool_code/BackupTool.smali",
+        "BackupTool_code/BackupToolActivity.smali",
+        "BackupTool_code/a.smali",
+        "BackupTool_code/b.smali",
+        "BackupTool_code/c.smali",
+        "BackupTool_code/d.smali",
+        "BackupTool_code/e.smali",
+        "BackupTool_code/f.smali",
+        "BackupTool_code/g.smali",
+        "BackupTool_code/h.smali",
+        "BackupTool_code/i.smali",
+        "BackupTool_code/j.smali",
+        "BackupTool_code/k.smali",
+        "BackupTool_code/l.smali",
+        "BackupTool_code/m.smali",
+        "a",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "ChangeIcon",
+      "files": [
+        "44hd.png",
+        "a.dex",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "ClearApplicationData",
+      "files": [
+        "a",
+        "b",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "DelFacebook",
+      "files": [
+        "BuildActivity.smali",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "Del_Facebook_20220927",
+      "files": [
+        "BuildActivity.smali",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "DisableSentry+v3",
+      "files": [
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "DocumentsProvider",
+      "files": [
+        "files.zip",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "ExpirationDate",
+      "files": [
+        "ExpirationDate.zip",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "Google_Maps",
+      "files": [
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "No+Hide+Icon",
+      "files": [
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "NoAlert",
+      "files": [
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "PermissionDescription",
+      "files": [
+        "a",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "RemoveIdsAbsentRes",
+      "files": [
+        "a.dex",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "Sound_Start_App",
+      "files": [
+        "RizalMp3.smali",
+        "RizalVoice.smali",
+        "patch.txt",
+        "rizalwelcome.mp3"
+      ]
+    },
+    {
+      "name": "StaticAnonymous",
+      "files": [
+        "DeviceID.smali",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "StaticAnonymous+AdvertisingIdClient",
+      "files": [
+        "DeviceID.smali",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "TileAdd_Name_Activity",
+      "files": [
+        "MTileService.smali",
+        "icon_tile.png",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "TileAdd_No_Activity",
+      "files": [
+        "MTileService.smali",
+        "icon_tile.png",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "ToastEveryMinute",
+      "files": [
+        "ToastEveryMinute.zip",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "Xcrash+fabric",
+      "files": [
+        "p.smali",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "Xcrash+fabric_fix",
+      "files": [
+        "p.smali",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "[1]Full_Screen",
+      "files": []
+    },
+    {
+      "name": "[3]HideNavbar",
+      "files": []
+    },
+    {
+      "name": "app_2_atv",
+      "files": [
+        "banner.png",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "backup_restore_patch",
+      "files": [
+        "BackupRestoreData$100000001$100000000.smali",
+        "BackupRestoreData$100000001.smali",
+        "BackupRestoreData$100000002.smali",
+        "BackupRestoreData$100000005$100000004$100000003.smali",
+        "BackupRestoreData$100000005$100000004.smali",
+        "BackupRestoreData$100000005.smali",
+        "BackupRestoreData$100000008$100000007$100000006.smali",
+        "BackupRestoreData$100000008$100000007.smali",
+        "BackupRestoreData$100000008.smali",
+        "BackupRestoreData$100000009.smali",
+        "BackupRestoreData$100000010.smali",
+        "BackupRestoreData.smali",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "chmod_patch",
+      "files": [
+        "Shell$100000000.smali",
+        "Shell.smali",
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "no_BANNER",
+      "files": [
+        "patch.txt"
+      ]
+    },
+    {
+      "name": "password_v2",
+      "files": [
+        "patch.txt",
+        "smali.zip"
+      ]
+    },
+    {
+      "name": "password_v2_fixxx",
+      "files": [
+        "patch.txt",
+        "smali.zip"
+      ]
+    },
+    {
+      "name": "remove_splits_new2",
+      "files": [
+        "patch.txt"
+      ]
+    }
+  ]
+}

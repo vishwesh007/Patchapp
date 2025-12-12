@@ -1,0 +1,18 @@
+[MIN_ENGINE_VER]
+1
+
+[AUTHOR]
+*
+[PACKAGE]
+*
+# Hide icon from launcher
+[MATCH_REPLACE]
+TARGET:
+    AndroidManifest.xml
+MATCH:
+android.intent.category.DEFAULT
+REGEX:
+    true
+REPLACE:
+android.intent.category.LAUNCHER
+[/MATCH_REPLACE]

@@ -1,0 +1,250 @@
+[MIN_ENGINE_VER]
+2
+
+[AUTHOR]
+
+Author: @No_Hammer
+Thanks for MainActivity patch script @Maximoff
+
+[EXECUTE_DEX]
+SCRIPT:
+    a
+SMALI_NEEDED:
+    true
+MAIN_CLASS:
+    a
+ENTRANCE:
+    unpack
+PARAM:
+BackupTool_code
+[/EXECUTE_DEX]
+
+[MATCH_GOTO]
+NAME:
+	CheckAlias
+TARGET:
+	AndroidManifest.xml
+MATCH:
+<activity-alias[^>]+android:targetActivity="(.+?)"[^\/>]*>[\s\S]+?<category[^>]+android:name="android.intent.category.(LAUNCHER|LEANBACK_LAUNCHER)"[^>]*\/>
+REGEX:
+	true
+GOTO:
+	Init2
+[/MATCH_GOTO]
+
+[MATCH_ASSIGN]
+NAME:
+	Init1
+TARGET:
+	AndroidManifest.xml
+MATCH:
+<manifest[^>]+package="([^"]+)"[\s\S]+?<activity[^>]+android:name="([^"]+)"[^>]*(?<!/)>[\s\S]+?<category[^>]+android:name="android.intent.category.(LAUNCHER|LEANBACK_LAUNCHER)"[^>]*\/>
+REGEX:
+	true
+ASSIGN:
+PACKAGE=${GROUP1}
+ACTIVITY=${GROUP2}
+ALIASES=FALSE
+[/MATCH_ASSIGN]
+
+[GOTO]
+GOTO:
+Replace1
+[/GOTO]
+
+[MATCH_ASSIGN]
+NAME:
+	Init2
+TARGET:
+	AndroidManifest.xml
+MATCH:
+<manifest[^>]+package="(.+?)"[\s\S]+?<activity-alias[^>]+android:targetActivity="(.+?)"[^\/>]*>[\s\S]+?<category[^>]+android:name="android.intent.category.(LAUNCHER|LEANBACK_LAUNCHER)"[^>]*\/>
+REGEX:
+	true
+ASSIGN:
+PACKAGE=${GROUP1}
+ACTIVITY=${GROUP2}
+ALIASES=TRUE
+[/MATCH_ASSIGN]
+
+[GOTO]
+GOTO:
+	Replace2
+[/GOTO]
+
+[MATCH_REPLACE]
+NAME:
+	Replace1
+TARGET:
+	AndroidManifest.xml
+MATCH:
+<category[^>]+android:name="android.intent.category.(LAUNCHER|LEANBACK_LAUNCHER)"[^>]*\/>
+REGEX:
+	true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_GOTO]
+NAME:
+	CheckReplace1
+TARGET:
+	AndroidManifest.xml
+MATCH:
+<category[^>]+android:name="android.intent.category.(LAUNCHER|LEANBACK_LAUNCHER)"[^>]*\/>
+REGEX:
+	true
+GOTO:
+	Replace1
+[/MATCH_GOTO]
+
+[GOTO]
+GOTO:
+	Replace3
+[/GOTO]
+
+[MATCH_REPLACE]
+NAME:
+	Replace2
+TARGET:
+	AndroidManifest.xml
+MATCH:
+android:targetActivity="${ACTIVITY}"
+REGEX:
+	true
+REPLACE:
+android:targetActivity="com.nh.backuptool.BackupToolActivity"
+[/MATCH_REPLACE]
+
+[MATCH_GOTO]
+NAME:
+	CheckReplace2
+TARGET:
+	AndroidManifest.xml
+MATCH:
+<activity-alias[^>]+android:targetActivity="${ACTIVITY}"[^\/>]*>[\s\S]+?<category[^>]+android:name="android.intent.category.(LAUNCHER|LEANBACK_LAUNCHER)"[^>]*\/>
+REGEX:
+	true
+GOTO:
+Replace2
+[/MATCH_GOTO]
+
+[GOTO]
+GOTO:
+	Replace4
+[/GOTO]
+
+[MATCH_REPLACE]
+NAME:
+	Replace3
+TARGET:
+	AndroidManifest.xml
+MATCH:
+</application>
+REPLACE:
+<activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="true" android:name="com.nh.backuptool.BackupToolActivity">
+	<intent-filter>
+		<action android:name="android.intent.action.MAIN" />
+		<category android:name="android.intent.category.LAUNCHER" />
+        <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+	</intent-filter>
+	</activity>
+</application>
+[/MATCH_REPLACE]
+
+[GOTO]
+GOTO:
+	Replace5
+[/GOTO]
+
+[MATCH_REPLACE]
+NAME:
+	Replace4
+TARGET:
+	AndroidManifest.xml
+MATCH:
+</application>
+REPLACE:
+<activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="true" android:name="com.nh.backuptool.BackupToolActivity" />
+</application>
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+NAME:
+	Replace5
+TARGET:
+	smali*/nhunpacked/BackupTool_code/BackupToolActivity.smali
+MATCH:
+"\{PACKAGE\}"
+REGEX:
+	true
+REPLACE:
+"${PACKAGE}"
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+NAME:
+	Replace6
+TARGET:
+	smali*/nhunpacked/BackupTool_code/BackupToolActivity.smali
+MATCH:
+"\{ACTIVITY\}"
+REGEX:
+	true
+REPLACE:
+"${ACTIVITY}"
+[/MATCH_REPLACE]
+
+[MATCH_GOTO]
+NAME:
+    WES
+TARGET:
+    AndroidManifest.xml
+MATCH:
+android\.permission\.WRITE_EXTERNAL_STORAGE
+REGEX:
+    true
+GOTO:
+    MES
+[/MATCH_GOTO]
+
+[MATCH_REPLACE]
+TARGET:
+    AndroidManifest.xml
+MATCH:
+<application
+REGEX:
+    true
+REPLACE:
+<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+<application
+[/MATCH_REPLACE]
+
+[MATCH_GOTO]
+NAME:
+    MES
+TARGET:
+    AndroidManifest.xml
+MATCH:
+android\.permission\.MANAGE_EXTERNAL_STORAGE
+REGEX:
+    true
+GOTO:
+    END
+[/MATCH_GOTO]
+
+[MATCH_REPLACE]
+TARGET:
+    AndroidManifest.xml
+MATCH:
+<application
+REGEX:
+    true
+REPLACE:
+<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+<application
+[/MATCH_REPLACE]
+
+[DUMMY]
+NAME:
+	END
+[/DUMMY]

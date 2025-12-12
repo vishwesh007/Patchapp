@@ -1,0 +1,35 @@
+[MIN_ENGINE_VER]
+1
+[AUTHOR]
+VERGIL777
+[PACKAGE]
+*
+[MATCH_REPLACE]
+TARGET:
+AndroidManifest.xml
+MATCH:
+</application>
+REGEX:
+true
+REPLACE:
+<provider android:authorities="%PACKAGE_NAME%.DataFilesProvider" android:exported="true" android:grantUriPermissions="true" android:name="vrm.file.content.DataFilesProvider" android:permission="android.permission.MANAGE_DOCUMENTS">
+<intent-filter>
+<action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+</intent-filter>
+</provider>
+</application>
+[/MATCH_REPLACE]
+
+[ADD_FILES]
+TARGET:
+smali
+EXTRACT:
+true
+SOURCE:
+files.zip
+[/ADD_FILES]
+
+[SIGNATURE_REVISE]
+TARGET:
+AndroidManifest.xml
+[/SIGNATURE_REVISE]

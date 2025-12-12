@@ -1,0 +1,136 @@
+[MIN_ENGINE_VER]
+1
+[AUTHOR]
+VERGIL777
+[PACKAGE]
+*
+[REMOVE_FILES]
+TARGET:
+smali/com/facebook
+[/REMOVE_FILES]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+[ ]{4}invoke-.*?com/facebook.*?\)(I|V|Z)\n\n    move-result.*\n
+REGEX:
+true
+REPLACE:
+    invoke-static {}, Landroid/support/v4/app/BuildActivity;->a()Z
+
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+[ ]{4}invoke-.*?com/facebook.*?\)(I|V|Z)\n
+REGEX:
+true
+REPLACE:
+    invoke-static {}, Landroid/support/v4/app/BuildActivity;->a()Z
+
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+\.method.*?com/facebook.*\n[\s\S]*?\.end method
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+[ ]{4}new-instance.*?com/facebook.*?\n
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+[ ]{4}invoke-direct.*?com/facebook.*?\n
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+[ ]{4}invoke-.*?com/facebook.*?\n\n    move-result.*\n
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+[ ]{4}invoke-.*?com/facebook.*?\n
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+[ ]{4}(iput|iget|sget|sput)-object.*?com/facebook.*?\n
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+[ ]{4}check-cast.*?com/facebook.*?\n
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+\.field public.*?Lcom/facebook.*?\n
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[MATCH_REPLACE]
+TARGET:
+smali*/*.smali
+MATCH:
+\.implements Lcom/facebook.*?\n
+REGEX:
+true
+REPLACE:
+[/MATCH_REPLACE]
+
+[REMOVE_FILES]
+TARGET:
+smali/android/support/v4/app/BuildActivity.smali
+[/REMOVE_FILES]
+
+[ADD_FILES]
+TARGET:
+smali/BuildActivity.smali
+SOURCE:
+BuildActivity.smali
+[/ADD_FILES]
