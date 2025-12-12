@@ -36,6 +36,8 @@ class MainActivity : FlutterActivity() {
                     val entrance = call.argument<String>("entrance")
                     val workingDir = call.argument<String>("workingDir")
                     val param = call.argument<String>("param")
+                    @Suppress("UNCHECKED_CAST")
+                    val variables = call.argument<Map<String, String>>("variables") ?: emptyMap()
                     
                     if (dexPath == null || mainClass == null || entrance == null || workingDir == null) {
                         result.error("INVALID_ARGS", "Missing required arguments", null)
@@ -43,7 +45,7 @@ class MainActivity : FlutterActivity() {
                     }
                     
                     try {
-                        val output = executeDexFile(dexPath, mainClass, entrance, workingDir, param)
+                        val output = executeDexFile(dexPath, mainClass, entrance, workingDir, param, variables)
                         result.success(mapOf("success" to true, "output" to output))
                     } catch (e: Exception) {
                         Log.e(TAG, "DEX execution failed", e)
@@ -126,7 +128,8 @@ class MainActivity : FlutterActivity() {
         mainClass: String,
         entrance: String,
         workingDir: String,
-        param: String?
+        param: String?,
+        variables: Map<String, String>
     ): String {
         Log.d(TAG, "=== DEX Execution Start ===")
         Log.d(TAG, "DEX path: $dexPath")
@@ -134,6 +137,7 @@ class MainActivity : FlutterActivity() {
         Log.d(TAG, "Entrance: $entrance")
         Log.d(TAG, "Working dir: $workingDir")
         Log.d(TAG, "Param: $param")
+        Log.d(TAG, "Variables: $variables")
         
         val dexFile = File(dexPath)
         if (!dexFile.exists()) {
@@ -178,7 +182,7 @@ class MainActivity : FlutterActivity() {
         val instance = tryCreateInstance(loadedClass, workingDir)
         
         // Find and invoke the entrance method
-        return tryInvokeMethod(loadedClass, instance, entrance, workingDir, param)
+        return tryInvokeMethod(loadedClass, instance, entrance, workingDir, param, variables)
     }
     
     private fun tryCreateInstance(clazz: Class<*>, workingDir: String): Any? {
@@ -237,7 +241,8 @@ class MainActivity : FlutterActivity() {
         instance: Any?,
         entrance: String,
         workingDir: String,
-        param: String?
+        param: String?,
+        variables: Map<String, String>
     ): String {
         Log.d(TAG, "Looking for method: $entrance")
         
@@ -286,6 +291,25 @@ class MainActivity : FlutterActivity() {
                     paramTypes.size == 2 && paramTypes[0] == String::class.java && paramTypes[1] == String::class.java -> {
                         if (instance != null) method.invoke(instance, workingDir, param ?: "")
                         else method.invoke(null, workingDir, param ?: "")
+                    }
+                    // Three strings (param, workDir, package)
+                    paramTypes.size == 3 && paramTypes.all { it == String::class.java } -> {
+                        val arg1 = param ?: ""
+                        val arg2 = workingDir
+                        val arg3 = variables["package"] ?: ""
+                        Log.d(TAG, "Invoking with 3 strings: ($arg1, $arg2, $arg3)")
+                        if (instance != null) method.invoke(instance, arg1, arg2, arg3)
+                        else method.invoke(null, arg1, arg2, arg3)
+                    }
+                    // Four strings (param, workDir, package, newpackage) - for BinSignatureFix
+                    paramTypes.size == 4 && paramTypes.all { it == String::class.java } -> {
+                        val arg1 = param ?: ""
+                        val arg2 = workingDir
+                        val arg3 = variables["package"] ?: ""
+                        val arg4 = variables["newpackage"] ?: ""
+                        Log.d(TAG, "Invoking with 4 strings: ($arg1, $arg2, $arg3, $arg4)")
+                        if (instance != null) method.invoke(instance, arg1, arg2, arg3, arg4)
+                        else method.invoke(null, arg1, arg2, arg3, arg4)
                     }
                     else -> {
                         Log.d(TAG, "Unsupported parameter types, skipping")

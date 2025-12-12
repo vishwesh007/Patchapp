@@ -488,6 +488,7 @@ class PatchExecutor {
         entrance: block.entrance,
         workingDir: options.workingDirectory,
         param: block.param,
+        variables: _context.getAllVariables(),
       );
 
       if (result.success) {

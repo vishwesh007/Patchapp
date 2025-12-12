@@ -32,12 +32,14 @@ class DexExecutorService {
   /// - [entrance]: The method to call (e.g., "BinSignatureFix")
   /// - [workingDir]: Working directory for file operations
   /// - [param]: Optional parameter to pass to the method
+  /// - [variables]: Optional map of variables from the patch context
   static Future<DexExecutionResult> executeDex({
     required String dexPath,
     required String mainClass,
     required String entrance,
     required String workingDir,
     dynamic param,
+    Map<String, String>? variables,
   }) async {
     if (!Platform.isAndroid) {
       return DexExecutionResult.failure(
@@ -53,6 +55,7 @@ class DexExecutorService {
             'entrance': entrance,
             'workingDir': workingDir,
             'param': param?.toString(),
+            'variables': variables ?? <String, String>{},
           });
 
       if (result != null) {
