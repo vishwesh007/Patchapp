@@ -3,6 +3,7 @@
 library;
 
 import 'dart:io';
+import 'package:archive/archive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
@@ -12,6 +13,7 @@ import 'package:patch_parser/providers/state_providers.dart';
 import 'package:patch_parser/theme/app_theme.dart';
 import 'package:patch_parser/engine/executor.dart';
 import 'package:patch_parser/services/asset_extractor.dart';
+import 'package:path_provider/path_provider.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -265,35 +267,110 @@ class _PatchDrawerState extends ConsumerState<_PatchDrawer> {
   bool _loading = false;
 
   Future<void> _loadPatch() async {
+    debugPrint('[LoadPatch] Starting patch load from drawer...');
+    
     try {
+      debugPrint('[LoadPatch] Opening file picker...');
       // Pick a file or directory
       final result = await FilePicker.platform.pickFiles(
         type: FileType.any,
         allowMultiple: false,
       );
 
-      if (result != null && result.files.isNotEmpty) {
-        final filePath = result.files.first.path;
-        if (filePath == null) return;
+      if (result == null || result.files.isEmpty) {
+        debugPrint('[LoadPatch] File picker cancelled or no file selected');
+        return;
+      }
+      
+      final filePath = result.files.first.path;
+      debugPrint('[LoadPatch] File selected: $filePath');
+      
+      if (filePath == null) {
+        debugPrint('[LoadPatch] ERROR: filePath is null');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Error: Could not access selected file'),
+              backgroundColor: AppTheme.error,
+            ),
+          );
+        }
+        return;
+      }
 
-        setState(() => _loading = true);
+      setState(() => _loading = true);
 
-        // Check if it's a directory (patch folder) or a file
+      String patchContent;
+      String patchPath;
+
+      // Check if it's a ZIP file
+      if (filePath.toLowerCase().endsWith('.zip')) {
+        debugPrint('[LoadPatch] ZIP file detected, extracting...');
+        final extractedDir = await _extractZipPatch(filePath);
+        if (extractedDir == null) {
+          debugPrint('[LoadPatch] ERROR: Failed to extract ZIP');
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Failed to extract ZIP file'),
+                backgroundColor: AppTheme.error,
+              ),
+            );
+          }
+          return;
+        }
+        
+        // Look for patch.txt in extracted directory
+        final patchFile = File('$extractedDir/patch.txt');
+        if (await patchFile.exists()) {
+          patchContent = await patchFile.readAsString();
+          patchPath = patchFile.path;
+          debugPrint('[LoadPatch] Found patch.txt in ZIP at: $patchPath');
+        } else {
+          // Check subdirectories for patch.txt
+          final dir = Directory(extractedDir);
+          String? foundPath;
+          await for (final entity in dir.list(recursive: true)) {
+            if (entity is File && entity.path.endsWith('patch.txt')) {
+              foundPath = entity.path;
+              break;
+            }
+          }
+          if (foundPath != null) {
+            patchContent = await File(foundPath).readAsString();
+            patchPath = foundPath;
+            debugPrint('[LoadPatch] Found patch.txt in subdirectory: $patchPath');
+          } else {
+            debugPrint('[LoadPatch] ERROR: No patch.txt in ZIP');
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('No patch.txt found in ZIP'),
+                  backgroundColor: AppTheme.error,
+                ),
+              );
+            }
+            return;
+          }
+        }
+      } else {
+        // Regular file or directory handling
         final file = File(filePath);
-        String patchContent;
-        String patchPath;
 
         if (await file.exists()) {
-          // It's a file - read it directly
+          debugPrint('[LoadPatch] Reading file directly: $filePath');
           patchContent = await file.readAsString();
           patchPath = filePath;
+          debugPrint('[LoadPatch] File content length: ${patchContent.length}');
         } else {
-          // Try to find patch.txt in the path
+          debugPrint('[LoadPatch] File does not exist, trying patch.txt in directory');
           final patchFile = File('$filePath/patch.txt');
           if (await patchFile.exists()) {
             patchContent = await patchFile.readAsString();
             patchPath = patchFile.path;
+            debugPrint('[LoadPatch] Found patch.txt at: $patchPath');
           } else {
+            debugPrint('[LoadPatch] ERROR: No patch.txt found');
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -305,45 +382,50 @@ class _PatchDrawerState extends ConsumerState<_PatchDrawer> {
             return;
           }
         }
+      }
 
-        // Parse the patch
-        final parseResult = PatchParser.parseContent(patchContent, patchPath);
+      debugPrint('[LoadPatch] Parsing patch content...');
+      final parseResult = PatchParser.parseContent(patchContent, patchPath);
+      debugPrint('[LoadPatch] Parse result - success: ${parseResult.success}, error: ${parseResult.error}');
 
-        if (!parseResult.success) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Parse error: ${parseResult.error}'),
-                backgroundColor: AppTheme.error,
-              ),
-            );
-          }
-          return;
+      if (!parseResult.success) {
+        debugPrint('[LoadPatch] ERROR: Parse failed - ${parseResult.error}');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Parse error: ${parseResult.error}'),
+              backgroundColor: AppTheme.error,
+            ),
+          );
         }
+        return;
+      }
 
-        if (parseResult.data != null) {
-          // Add to patches list
-          ref.read(patchesProvider.notifier).addPatch(parseResult.data!);
+      if (parseResult.data != null) {
+        ref.read(patchesProvider.notifier).addPatch(parseResult.data!);
+        final patches = ref.read(patchesProvider);
+        ref.read(selectedPatchIndexProvider.notifier).state =
+            patches.length - 1;
 
-          // Select the new patch
-          final patches = ref.read(patchesProvider);
-          ref.read(selectedPatchIndexProvider.notifier).state =
-              patches.length - 1;
+        debugPrint('[LoadPatch] SUCCESS: Patch added. Total patches: ${patches.length}');
+        debugPrint('[LoadPatch] Patch blocks: ${parseResult.data!.blocks.length}');
+        debugPrint('[LoadPatch] Patch author: ${parseResult.data!.metadata.author}');
 
-          if (mounted) {
-            Navigator.pop(context);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Loaded: ${parseResult.data!.metadata.author}\'s patch',
-                ),
-                backgroundColor: AppTheme.success,
+        if (mounted) {
+          Navigator.pop(context);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Loaded: ${parseResult.data!.metadata.author}\'s patch (${parseResult.data!.blocks.length} blocks)',
               ),
-            );
-          }
+              backgroundColor: AppTheme.success,
+            ),
+          );
         }
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('[LoadPatch] EXCEPTION: $e');
+      debugPrint('[LoadPatch] Stack trace: $stackTrace');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -354,6 +436,36 @@ class _PatchDrawerState extends ConsumerState<_PatchDrawer> {
       }
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  /// Extract ZIP file to temporary directory and return path
+  Future<String?> _extractZipPatch(String zipPath) async {
+    try {
+      final bytes = await File(zipPath).readAsBytes();
+      final archive = ZipDecoder().decodeBytes(bytes);
+      
+      final tempDir = await getTemporaryDirectory();
+      final extractDir = '${tempDir.path}/patch_${DateTime.now().millisecondsSinceEpoch}';
+      await Directory(extractDir).create(recursive: true);
+      
+      for (final file in archive) {
+        final filename = file.name;
+        if (file.isFile) {
+          final outFile = File('$extractDir/$filename');
+          await outFile.parent.create(recursive: true);
+          await outFile.writeAsBytes(file.content as List<int>);
+          debugPrint('[LoadPatch] Extracted: $filename');
+        } else {
+          await Directory('$extractDir/$filename').create(recursive: true);
+        }
+      }
+      
+      debugPrint('[LoadPatch] ZIP extracted to: $extractDir');
+      return extractDir;
+    } catch (e) {
+      debugPrint('[LoadPatch] ZIP extraction error: $e');
+      return null;
     }
   }
 

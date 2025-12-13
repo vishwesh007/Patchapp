@@ -1,0 +1,32 @@
+# Test Patch
+# Created for testing Load Patch functionality
+
+[AUTHOR]
+TestAuthor
+
+[PACKAGE]
+*
+
+[MIN_ENGINE_VER]
+1
+
+[MATCH_REPLACE]
+NAME:
+    TestReplaceBlock
+TARGET:
+    AndroidManifest.xml
+MATCH:
+    android:debuggable="false"
+REGEX:
+    false
+REPLACE:
+    android:debuggable="true"
+[/MATCH_REPLACE]
+
+[REMOVE_FILES]
+NAME:
+    TestRemoveBlock
+TARGET:
+    META-INF/CERT.RSA
+    META-INF/CERT.SF
+[/REMOVE_FILES]
