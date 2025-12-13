@@ -13,6 +13,7 @@ import 'package:patch_parser/providers/state_providers.dart';
 import 'package:patch_parser/theme/app_theme.dart';
 import 'package:patch_parser/engine/executor.dart';
 import 'package:patch_parser/services/asset_extractor.dart';
+import 'package:patch_parser/screens/patch_creator/patch_creator_screen.dart';
 import 'package:path_provider/path_provider.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -118,6 +119,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ],
       ),
       bottomNavigationBar: _buildBottomNav(),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => const PatchCreatorScreen(),
+            ),
+          );
+        },
+        icon: const Icon(Icons.add),
+        label: const Text('Create'),
+        backgroundColor: Theme.of(context).colorScheme.primary,
+      ),
     );
   }
 

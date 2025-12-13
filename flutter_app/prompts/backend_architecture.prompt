@@ -1,0 +1,477 @@
+# PCompiler Backend & Architecture Prompt
+
+## Overview
+
+The PCompiler integration involves porting a Java/Kotlin Android application to Dart/Flutter while maintaining feature parity and improving performance through background processing.
+
+## Source Architecture (PCompiler - Android)
+
+```
+ru.svolf.pcompiler/
+├── App.java                 # Application singleton
+├── adapter/                 # RecyclerView adapters
+├── net/                     # Network utilities
+├── patch/
+│   ├── PatchArray.java      # LinkedHashMap of patches
+│   ├── PatchCollection.java # Singleton collection manager
+│   ├── PatchException.kt    # Custom exception
+│   ├── ReactiveBuilder.java # Fluent patch string builder
+│   └── RegexPattern.kt      # Regex constants
+├── settings/                # SharedPreferences wrapper
+├── tabs/
+│   ├── TabConfiguration.kt  # Tab config model
+│   ├── TabFragment.java     # Base tab fragment
+│   └── TabManager.java      # Tab lifecycle manager
+├── ui/
+│   ├── activity/
+│   │   └── TabbedActivity   # Main activity with tabs
+│   └── fragment/
+│       └── patch/           # Patch type fragments
+│           ├── AboutPatchFragment.java
+│           ├── AddFilesFragment.java
+│           ├── DummyFragment.java
+│           ├── GotoFragment.java
+│           ├── MergeFragment.java
+│           ├── RemoveFilesFragment.java
+│           ├── ScriptExecutorFragment.kt
+│           └── match/
+│               ├── AssignFragment.java
+│               ├── MGotoFragment.java
+│               └── ReplaceFragment.java
+└── util/
+    ├── Constants.kt
+    ├── IOUtils.java
+    ├── RuntimeUtil.java
+    ├── StrF.java
+    └── StringWrapper.java
+```
+
+## Target Architecture (PatchApp - Flutter)
+
+```dart
+lib/
+├── models/
+│   ├── patch_models.dart         # [EXISTS] Block types
+│   └── patch_tab_config.dart     # [NEW] Tab configuration
+├── providers/
+│   ├── state_providers.dart      # [EXISTS] App state
+│   └── patch_creator_provider.dart # [NEW] Creator state
+├── services/
+│   ├── patch_builder.dart        # [NEW] Port of ReactiveBuilder
+│   ├── patch_collection.dart     # [NEW] Port of PatchCollection
+│   └── patch_zip_compiler.dart   # [NEW] ZIP creation
+├── screens/
+│   └── patch_creator/
+│       ├── patch_creator_screen.dart
+│       ├── regex_tester_screen.dart
+│       └── tabs/
+│           ├── about_patch_tab.dart
+│           ├── add_files_tab.dart
+│           ├── remove_files_tab.dart
+│           ├── match_replace_tab.dart
+│           ├── match_assign_tab.dart
+│           ├── match_goto_tab.dart
+│           ├── goto_tab.dart
+│           ├── execute_dex_tab.dart
+│           └── merge_tab.dart
+└── widgets/
+    ├── patch_input_field.dart
+    ├── patch_tab_bar.dart
+    └── skeleton_loader.dart
+```
+
+---
+
+## Core Class Translations
+
+### 1. ReactiveBuilder → PatchBuilder
+
+**Original (Java):**
+```java
+public class ReactiveBuilder {
+    private final StringBuilder mBuilder;
+    
+    public ReactiveBuilder insertStartTag(String tag) {
+        mBuilder.append(System.lineSeparator())
+                .append("[")
+                .append(tag.toUpperCase())
+                .append("]")
+                .append(System.lineSeparator());
+        return this;
+    }
+    
+    private String escapeFind(String find) {
+        if (Preferences.INSTANCE.isEscapeFindAllowed()) {
+            find = find
+                .replace("    .", "    \\.")
+                .replaceAll(RegexPattern.INSTANCE.getREGISTERS(), "([pv]\\\\\\d+)")
+                // ... more escaping
+        }
+        return find;
+    }
+}
+```
+
+**Target (Dart):**
+```dart
+class PatchBuilder {
+  final StringBuffer _buffer = StringBuffer();
+  
+  PatchBuilder insertStartTag(String tag) {
+    _buffer
+      ..writeln()
+      ..write('[${tag.toUpperCase()}]')
+      ..writeln();
+    return this;
+  }
+  
+  String escapeFind(String find, {bool escapeEnabled = true}) {
+    if (!escapeEnabled) return find;
+    
+    return find
+      .replaceAll('    .', '    \\.')
+      .replaceAllMapped(
+        RegExp(r'[pv]\d+'),
+        (m) => '([pv]\\\\d+)',
+      )
+      // ... more escaping
+      ;
+  }
+}
+```
+
+### 2. PatchCollection → PatchCollection (Singleton)
+
+**Original (Java):**
+```java
+public class PatchCollection {
+    private static final PatchArray sCollection = new PatchArray();
+    
+    public static PatchArray getCollection() {
+        return sCollection;
+    }
+}
+```
+
+**Target (Dart with Riverpod):**
+```dart
+// Using Riverpod for reactive state management
+final patchCollectionProvider = StateNotifierProvider<PatchCollectionNotifier, Map<String, String>>((ref) {
+  return PatchCollectionNotifier();
+});
+
+class PatchCollectionNotifier extends StateNotifier<Map<String, String>> {
+  PatchCollectionNotifier() : super({});
+  
+  void setItem(String tabId, PatchBuilder builder) {
+    state = {...state, tabId: builder.toString()};
+  }
+  
+  void removeItem(String tabId) {
+    state = Map.from(state)..remove(tabId);
+  }
+  
+  String build() {
+    return state.values.join();
+  }
+}
+```
+
+### 3. TabManager → Riverpod State
+
+**Original (Java):**
+```java
+public class TabManager {
+    private static String activeTag = "main";
+    private static final List<TabFragment> fragments = new ArrayList<>();
+    
+    public static void addTab(TabFragment fragment) {
+        fragments.add(fragment);
+    }
+}
+```
+
+**Target (Dart with Riverpod):**
+```dart
+final patchTabsProvider = StateNotifierProvider<PatchTabsNotifier, List<PatchTabConfig>>((ref) {
+  return PatchTabsNotifier();
+});
+
+final activeTabProvider = StateProvider<int>((ref) => 0);
+
+class PatchTabsNotifier extends StateNotifier<List<PatchTabConfig>> {
+  PatchTabsNotifier() : super([]);
+  
+  void addTab(PatchTabConfig config) {
+    state = [...state, config];
+  }
+  
+  void removeTab(int index) {
+    state = [...state]..removeAt(index);
+  }
+  
+  void reorderTabs(int oldIndex, int newIndex) {
+    final items = [...state];
+    final item = items.removeAt(oldIndex);
+    items.insert(newIndex, item);
+    state = items;
+  }
+}
+```
+
+---
+
+## Background Processing Architecture
+
+To keep the main thread responsive, heavy operations should run in isolates:
+
+### Isolate Usage
+
+```dart
+/// Compile patch ZIP in background
+Future<File> compileInBackground({
+  required String outputPath,
+  required String patchContent,
+  required List<String> additionalFilePaths,
+}) async {
+  return await compute(_compileZip, CompileParams(
+    outputPath: outputPath,
+    patchContent: patchContent,
+    additionalFilePaths: additionalFilePaths,
+  ));
+}
+
+// Top-level function for isolate
+File _compileZip(CompileParams params) {
+  final archive = Archive();
+  
+  // Add patch.txt
+  archive.addFile(ArchiveFile(
+    'patch.txt',
+    params.patchContent.length,
+    params.patchContent.codeUnits,
+  ));
+  
+  // Add additional files
+  for (final path in params.additionalFilePaths) {
+    final file = File(path);
+    archive.addFile(ArchiveFile(
+      p.basename(path),
+      file.lengthSync(),
+      file.readAsBytesSync(),
+    ));
+  }
+  
+  // Write ZIP
+  final zipEncoder = ZipEncoder();
+  final outputFile = File(params.outputPath);
+  outputFile.writeAsBytesSync(zipEncoder.encode(archive)!);
+  
+  return outputFile;
+}
+```
+
+### Debounced Auto-save
+
+```dart
+class AutoSaveController {
+  Timer? _debounceTimer;
+  
+  void scheduleAutoSave(VoidCallback onSave) {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 500), onSave);
+  }
+  
+  void dispose() {
+    _debounceTimer?.cancel();
+  }
+}
+```
+
+---
+
+## Data Flow
+
+```
+User Input
+    ↓
+TextEditingController (debounced)
+    ↓
+PatchBuilder (builds string)
+    ↓
+PatchCollectionNotifier (state update)
+    ↓
+UI rebuilds (only affected widgets)
+    ↓
+[On Compile]
+    ↓
+Isolate (ZIP creation)
+    ↓
+File saved to storage
+```
+
+---
+
+## Regex Patterns (Port from Kotlin)
+
+```dart
+class RegexPatterns {
+  /// Matches Smali register references (p0, v1, etc.)
+  static final registers = RegExp(r'[pv]\d+');
+  
+  /// Matches 8 consecutive spaces
+  static final eightSpaces = RegExp(r' {8}');
+  
+  /// Matches line separator
+  static final lineSeparator = RegExp(r'\r?\n');
+  
+  /// Escape special regex characters in smali
+  static String escapeSmali(String input) {
+    return input
+      .replaceAll('    .', '    \\.')
+      .replaceAllMapped(registers, (m) => '([pv]\\\\d+)')
+      .replaceAll('{', '\\{')
+      .replaceAll('}', '\\}')
+      .replaceAll('\$', '\\\$')
+      .replaceAll('.method', '\\.method')
+      .replaceAll('.end method', '\\.end method')
+      .replaceAll('.prologue', '\\.prologue')
+      .replaceAll('.line ', '\\.line ')
+      .replaceAll('\n', '\\n    ')
+      .replaceAllMapped(eightSpaces, (m) => '    ');
+  }
+}
+```
+
+---
+
+## File Handling
+
+### Reading Files
+```dart
+Future<String> readPatchFile(String path) async {
+  final file = File(path);
+  return await file.readAsString();
+}
+```
+
+### Writing Files
+```dart
+Future<void> writePatchFile(String path, String content) async {
+  final file = File(path);
+  await file.writeAsString(content);
+}
+```
+
+### ZIP Structure
+```
+patch.zip
+├── patch.txt           # Main patch rules
+├── script.dex          # Optional DEX scripts
+├── files/              # Files to add
+│   ├── asset.png
+│   └── config.xml
+└── META-INF/           # Optional metadata
+    └── info.txt
+```
+
+---
+
+## Error Handling
+
+```dart
+sealed class PatchResult<T> {
+  const PatchResult();
+}
+
+class PatchSuccess<T> extends PatchResult<T> {
+  final T data;
+  const PatchSuccess(this.data);
+}
+
+class PatchFailure<T> extends PatchResult<T> {
+  final String message;
+  final Object? error;
+  const PatchFailure(this.message, [this.error]);
+}
+
+// Usage
+Future<PatchResult<File>> compilePatch() async {
+  try {
+    final file = await _compile();
+    return PatchSuccess(file);
+  } catch (e) {
+    return PatchFailure('Compilation failed: $e', e);
+  }
+}
+```
+
+---
+
+## Testing Strategy
+
+### Unit Tests
+```dart
+void main() {
+  group('PatchBuilder', () {
+    test('insertStartTag formats correctly', () {
+      final builder = PatchBuilder();
+      builder.insertStartTag('MATCH_REPLACE');
+      expect(builder.toString(), contains('[MATCH_REPLACE]'));
+    });
+    
+    test('escapeFind escapes smali patterns', () {
+      final builder = PatchBuilder();
+      final escaped = builder.escapeFind('invoke-virtual {p0, v1}');
+      expect(escaped, contains('\\{'));
+      expect(escaped, contains('\\}'));
+    });
+  });
+}
+```
+
+### Integration Tests
+```dart
+void main() {
+  testWidgets('Patch Creator creates valid patch', (tester) async {
+    await tester.pumpWidget(ProviderScope(child: PatchCreatorScreen()));
+    
+    // Add a MATCH_REPLACE block
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Match Replace'));
+    await tester.pumpAndSettle();
+    
+    // Fill fields
+    await tester.enterText(find.byKey(Key('target_field')), 'test.smali');
+    await tester.enterText(find.byKey(Key('match_field')), 'old_text');
+    await tester.enterText(find.byKey(Key('replace_field')), 'new_text');
+    
+    // Save
+    await tester.tap(find.text('Save Block'));
+    await tester.pumpAndSettle();
+    
+    // Verify patch content
+    final container = tester.element(find.byType(PatchCreatorScreen)).readProviderContainer();
+    final patches = container.read(patchCollectionProvider);
+    expect(patches.isNotEmpty, true);
+  });
+}
+```
+
+---
+
+## Performance Optimizations
+
+1. **Lazy Tab Loading**: Only build tab content when selected
+2. **Debounced State Updates**: Avoid rebuilding on every keystroke
+3. **Isolate Processing**: Heavy ZIP operations off main thread
+4. **Selective Rebuilds**: Use `select` with Riverpod for granular updates
+5. **Image Caching**: Cache file icons and preview images
+
+```dart
+// Selective rebuild example
+final targetFieldProvider = Provider<String>((ref) {
+  return ref.watch(patchContentProvider.select((p) => p['target'] ?? ''));
+});
+```

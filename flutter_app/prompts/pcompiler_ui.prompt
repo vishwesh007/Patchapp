@@ -1,0 +1,179 @@
+# PCompiler Integration UI Prompt
+
+## Design Vision
+Create a **world-class, award-winning** patch creation interface that feels like a premium code editor. The UI should evoke the sleek, professional feel of VS Code, Acode, or Xed-Editor while maintaining the glassmorphic design language of the existing PatchApp.
+
+## Core Design Principles
+
+### 1. Glassmorphic Hierarchy
+- **Primary containers**: Heavy frosted glass (blur: 20, opacity: 0.15)
+- **Secondary elements**: Light frosted glass (blur: 10, opacity: 0.08)
+- **Accents**: Gradient glass with subtle color tints based on block type
+
+### 2. Code Editor Aesthetics
+- Monospace fonts for code input (JetBrains Mono, Fira Code, or SF Mono)
+- Syntax highlighting for smali patterns
+- Line numbers in gutter for multiline inputs
+- Dark theme with high contrast text
+
+### 3. Micro-Interactions
+- Smooth 300ms spring animations for tab transitions
+- Subtle scale on tap (0.98) for buttons
+- Ripple effects with glass tinting
+- Floating labels that animate on focus
+
+### 4. Layout Patterns
+- **Tab Bar**: Horizontal scrolling with glass pill indicator
+- **Input Fields**: Full-width glassmorphic containers with floating labels
+- **Action Buttons**: Bottom-anchored with gradient glass background
+- **FAB**: Expandable speed dial for adding new blocks
+
+## Color Palette (Based on existing theme)
+
+```
+Primary: #5C6BC0 (Indigo)
+Accent: #7C4DFF (Purple)
+Surface: #1E1E1E
+Surface Variant: #252526
+Card: #2D2D30
+
+Block Type Colors:
+- EXECUTE_DEX: #C586C0 (Purple)
+- MATCH_REPLACE: #569CD6 (Blue)
+- MATCH_ASSIGN: #4EC9B0 (Cyan)
+- MATCH_GOTO: #DCDCAA (Yellow)
+- GOTO: #CE9178 (Orange)
+- ADD_FILES: #6A9955 (Green)
+- REMOVE_FILES: #F14C4C (Red)
+- SIGNATURE_REVISE: #D7BA7D (Gold)
+```
+
+## Screen Layouts
+
+### Patch Creator Main Screen
+```
+┌─────────────────────────────────────┐
+│  ← Patch Creator            ⋮ 💾    │ Glassmorphic AppBar
+├─────────────────────────────────────┤
+│ [About] [Match] [Add] [Remove] [+]  │ Scrollable Tab Bar
+├─────────────────────────────────────┤
+│                                     │
+│     ┌─────────────────────────┐     │
+│     │  Glassmorphic Card      │     │
+│     │  ┌───────────────────┐  │     │
+│     │  │ Input Field       │  │     │
+│     │  └───────────────────┘  │     │
+│     │  ┌───────────────────┐  │     │
+│     │  │ Input Field       │  │     │
+│     │  └───────────────────┘  │     │
+│     └─────────────────────────┘     │
+│                                     │
+│     ┌─────────────────────────┐     │
+│     │  [ ] Enable Regex       │     │ Glassmorphic Switch
+│     └─────────────────────────┘     │
+│                                     │
+└─────────────────────────────────────┘
+│  [Clear]              [Save Block]  │ Action Bar
+└─────────────────────────────────────┘
+        ⬆ [Compile Patch]             │ FAB
+```
+
+### Tab Item Design
+```
+┌──────────────────┐
+│  🔷 Match Replace │  Selected: Glass pill with block color tint
+└──────────────────┘
+
+┌──────────────────┐
+│  ◇ Add Files     │  Unselected: Subtle text, no background
+└──────────────────┘
+```
+
+### Input Field Design
+```
+┌─────────────────────────────────────┐
+│ TARGET                          🔍  │ Floating label (animated)
+├─────────────────────────────────────┤
+│ res/values/strings.xml              │ Input with glass background
+│                                     │
+│ 1 │ <string name="app_name">        │ Line numbers (optional)
+│ 2 │     My App                      │
+│ 3 │ </string>                       │
+└─────────────────────────────────────┘
+```
+
+## Animation Specifications
+
+### Tab Switch
+- Duration: 300ms
+- Curve: Curves.easeOutQuint
+- Indicator slides with spring physics
+- Content crossfade with slight scale (1.0 → 0.95 → 1.0)
+
+### FAB Expansion
+- Duration: 200ms
+- Curve: Curves.easeOutBack
+- Radial expansion from FAB center
+- Options slide in with stagger (50ms delay each)
+
+### Skeletal Loading
+- Shimmer gradient: left-to-right sweep
+- Duration: 1.5s loop
+- Colors: surfaceVariant → surface → surfaceVariant
+- Rounded rectangles matching actual content shapes
+
+### Save/Compile Feedback
+- Success: Checkmark scale with green pulse
+- Error: Shake animation with red flash
+- Loading: Rotating gradient border
+
+## Typography
+
+```
+Headings: Roboto Medium, 16-20sp
+Body: Roboto Regular, 13-14sp
+Code: JetBrains Mono, 13sp
+Labels: Roboto Medium, 11sp, uppercase, letterspacing 0.5
+```
+
+## Spacing System (8dp grid)
+
+```
+xs: 4dp
+sm: 8dp
+md: 16dp
+lg: 24dp
+xl: 32dp
+```
+
+## Component Library
+
+### GlassCard
+- BorderRadius: 12dp
+- Blur: 20
+- Background: Colors.white.withOpacity(0.08)
+- Border: 1px gradient (white 10% → white 5%)
+
+### GlassInput
+- BorderRadius: 8dp
+- Blur: 10
+- Focus State: Primary color glow (2dp spread)
+- Content padding: 12dp horizontal, 16dp vertical
+
+### GlassTabBar
+- Height: 48dp
+- Indicator: Pill shape with block color
+- Scroll physics: BouncingScrollPhysics
+
+### GlassButton
+- Primary: Filled with gradient
+- Secondary: Outlined with glass fill
+- Height: 48dp
+- BorderRadius: 8dp
+
+## Accessibility
+
+- Minimum touch target: 48dp
+- Color contrast ratio: 4.5:1 minimum
+- Support for screen readers
+- Keyboard navigation for all interactive elements

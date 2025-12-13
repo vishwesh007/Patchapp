@@ -1,0 +1,278 @@
+# PCompiler Integration Design Prompt
+
+## Design Philosophy
+
+### Visual Identity
+The PatchApp Patch Creator should feel like a **premium developer tool** - sophisticated, efficient, and delightful to use. Drawing inspiration from:
+
+1. **VS Code** - Dark theme, organized panels, quick actions
+2. **Figma** - Smooth interactions, clean hierarchy
+3. **Linear** - Minimalist aesthetic, purposeful animations
+4. **Raycast** - Speed and keyboard efficiency
+
+### Design Language: "Liquid Glass"
+
+Building on the existing glassmorphism foundation:
+
+```
+┌─── Surface Hierarchy ───┐
+│                         │
+│  Level 0: Background    │  Pure dark (#1E1E1E)
+│           ↓             │
+│  Level 1: Containers    │  Glass (blur: 20, #fff @ 8%)
+│           ↓             │
+│  Level 2: Cards         │  Glass (blur: 15, #fff @ 12%)
+│           ↓             │
+│  Level 3: Inputs        │  Glass (blur: 10, #fff @ 15%)
+│           ↓             │
+│  Level 4: Highlights    │  Solid accent colors
+│                         │
+└─────────────────────────┘
+```
+
+### Motion Design Principles
+
+1. **Purposeful** - Every animation serves a function (feedback, orientation, delight)
+2. **Fast** - Most transitions under 300ms
+3. **Natural** - Spring physics for organic feel
+4. **Consistent** - Same curves and durations throughout
+
+### Animation Curves
+```dart
+// Primary interactive elements
+Curves.easeOutQuint  // Fast start, gentle stop
+
+// Content transitions
+Curves.easeInOutCubic  // Balanced
+
+// Bounce/spring effects
+Curves.elasticOut  // Playful feedback
+
+// Dismiss/exit
+Curves.easeInQuad  // Accelerating away
+```
+
+---
+
+## Component Design Specifications
+
+### 1. Tab System Design
+
+**Visual Structure:**
+```
+┌─────────────────────────────────────────────────────────┐
+│  ◆ About  │  ◇ Match Replace  │  ◇ Add Files  │  [+]   │
+│  ────────                                               │
+│    ↑ Glass pill indicator                              │
+└─────────────────────────────────────────────────────────┘
+```
+
+**States:**
+- Default: Text only, muted color
+- Hover: Subtle glass background appears
+- Selected: Glass pill with block-type color accent
+- Focused: Keyboard focus ring (2dp primary color)
+
+**Interactions:**
+- Swipe between tabs (PageView)
+- Tap to switch instantly
+- Long press to reorder
+- Swipe up to close tab
+
+---
+
+### 2. Input Field Design
+
+**Standard Input:**
+```
+┌─────────────────────────────────────┐
+│ label                               │  ← Floating label (12sp, muted)
+│ ─────────────────────────────────── │
+│ User input text here                │  ← Input text (14sp)
+└─────────────────────────────────────┘
+    ↑ Glass background with subtle border
+```
+
+**Code Input (Multiline):**
+```
+┌─────────────────────────────────────┐
+│ label                           📋  │  ← With copy button
+├────┬────────────────────────────────┤
+│  1 │ .method public onCreate()V     │  ← Line numbers
+│  2 │     .locals 1                  │
+│  3 │     invoke-super               │
+│    │ │                              │  ← Cursor
+└────┴────────────────────────────────┘
+```
+
+**Focus Animation:**
+1. Label shrinks and floats up (200ms)
+2. Border glows with primary color
+3. Subtle scale up (1.0 → 1.01)
+
+---
+
+### 3. Action Button Design
+
+**Primary Button:**
+```
+┌─────────────────────────────────────┐
+│         💾 Save Block               │
+└─────────────────────────────────────┘
+    ↑ Gradient background (primary → accent)
+    ↑ Subtle shadow (4dp, black @ 20%)
+```
+
+**States:**
+- Default: Gradient fill
+- Pressed: Darken 10%, scale 0.98
+- Loading: Gradient shimmer animation
+- Success: Green pulse + checkmark
+- Error: Red flash + shake (3 cycles, 4dp amplitude)
+
+---
+
+### 4. FAB Speed Dial
+
+**Collapsed:**
+```
+        ┌───┐
+        │ + │  ← 56dp, primary color
+        └───┘
+```
+
+**Expanded:**
+```
+        ┌───┐
+        │ × │  ← Close (rotated +)
+        └───┘
+           ↑
+    ┌───┐ ┌───┐ ┌───┐ ┌───┐
+    │ M │ │ A │ │ R │ │ E │  ← Mini FABs (40dp)
+    └───┘ └───┘ └───┘ └───┘
+    Match  Add  Remove  Exec
+```
+
+**Expansion Animation:**
+1. Main FAB rotates 45° (+ → ×)
+2. Background scrim fades in
+3. Mini FABs scale in with stagger (50ms delay each)
+4. Labels fade in after icons
+
+---
+
+### 5. Skeleton Loading
+
+**Pattern:**
+```
+┌─────────────────────────────────────┐
+│ ████████████                        │  ← Title skeleton
+├─────────────────────────────────────┤
+│ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│  ← Input skeleton
+│ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
+└─────────────────────────────────────┘
+    ↑ Shimmer animation (left to right, 1.5s loop)
+```
+
+**Shimmer Gradient:**
+```dart
+LinearGradient(
+  colors: [
+    surfaceVariant,
+    surface.withOpacity(0.5),
+    surfaceVariant,
+  ],
+  stops: [0.0, 0.5, 1.0],
+)
+```
+
+---
+
+### 6. Block Type Cards
+
+Each block type has a distinct color accent:
+
+```
+┌─ MATCH_REPLACE ──────────────────────┐
+│ ┌──┐                                 │
+│ │🔄│  Match and Replace              │
+│ └──┘  Target: strings.xml            │
+│       3 replacements                 │
+└──────────────────────────────────────┘
+   ↑ Left border: #569CD6 (Blue)
+```
+
+**Color Coding:**
+| Block Type      | Color   | Icon |
+|-----------------|---------|------|
+| EXECUTE_DEX     | Purple  | ▶    |
+| MATCH_REPLACE   | Blue    | 🔄   |
+| MATCH_ASSIGN    | Cyan    | 📝   |
+| MATCH_GOTO      | Yellow  | ↗    |
+| GOTO            | Orange  | →    |
+| ADD_FILES       | Green   | +    |
+| REMOVE_FILES    | Red     | -    |
+
+---
+
+## Screen Flows
+
+### 1. Create New Patch
+```
+Home → FAB → Patch Creator (empty) → Add Block → Edit → Save → Preview → Compile
+```
+
+### 2. Edit Existing Block
+```
+Patch Creator → Tap Block Tab → Edit Fields → Auto-save (debounced 500ms)
+```
+
+### 3. Compile Patch
+```
+FAB "Compile" → Loading State → Success Dialog → Share/Save Options
+```
+
+### 4. Test Regex
+```
+Match Tab → Regex Helper Icon → Regex Tester Modal → Edit Pattern → Return
+```
+
+---
+
+## Responsive Considerations
+
+### Phone (< 600dp)
+- Single column layout
+- Bottom sheet for block type selection
+- Full-screen tab content
+
+### Tablet (600-840dp)
+- Two column: Tab list + Content
+- Side panel for block preview
+
+### Desktop (> 840dp)
+- Three column: Navigation + Content + Preview
+- Keyboard shortcuts for all actions
+
+---
+
+## Dark Mode Optimization
+
+All designs are dark-mode first with these considerations:
+
+1. **OLED Optimization**: Pure black (#000000) for bezel areas saves battery
+2. **Eye Strain Reduction**: Warm grays (#1E1E1E) for main surfaces
+3. **Contrast**: Text at 87% opacity, secondary at 60%
+4. **Accent Colors**: Slightly desaturated for dark mode harmony
+
+---
+
+## Iconography
+
+Use Material Icons (outlined variant) with these modifications:
+
+- Stroke width: 1.5dp (thinner than default)
+- Size: 20dp body, 24dp navigation
+- Color: Inherit from context (muted by default)
+
+Custom icons for block types should follow the same style.
