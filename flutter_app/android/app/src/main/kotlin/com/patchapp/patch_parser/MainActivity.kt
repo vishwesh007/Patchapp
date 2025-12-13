@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import dalvik.system.DexClassLoader
@@ -144,10 +145,25 @@ class MainActivity : FlutterActivity() {
             throw Exception("DEX file not found: $dexPath")
         }
 
+        // Android 14+ requires DEX files to be read-only before loading
+        // This is a security requirement to prevent tampering
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            if (!dexFile.setReadOnly()) {
+                Log.w(TAG, "Failed to set DEX file as read-only, attempting to load anyway")
+            } else {
+                Log.d(TAG, "DEX file set to read-only for Android 14+ compatibility")
+            }
+        }
+
         // Create optimized DEX output directory
         val optimizedDir = File(cacheDir, "dex_optimized")
         if (!optimizedDir.exists()) {
             optimizedDir.mkdirs()
+        }
+        
+        // Make optimized directory read-only on Android 14+ as well
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            optimizedDir.setReadOnly()
         }
 
         // Load DEX file
