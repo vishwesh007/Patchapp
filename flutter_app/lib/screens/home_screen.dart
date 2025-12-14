@@ -13,6 +13,7 @@ import 'package:patch_parser/providers/state_providers.dart';
 import 'package:patch_parser/theme/app_theme.dart';
 import 'package:patch_parser/engine/executor.dart';
 import 'package:patch_parser/services/asset_extractor.dart';
+import 'package:patch_parser/services/patch_persistence.dart';
 import 'package:patch_parser/screens/patch_creator/patch_creator_screen.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -58,18 +59,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             _patchCount = count;
             _loadingPatches = false;
           });
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Loaded $count bundled patches'),
-              backgroundColor: AppTheme.success,
-            ),
-          );
         }
-        return;
       }
     } catch (e) {
       debugPrint('Failed to load bundled patches: $e');
     }
+
+    // Load persisted patches from SharedPreferences
+    await _loadPersistedPatches();
 
     // Fallback: try loading from external storage
     final possiblePaths = [
@@ -91,14 +88,53 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               _loadingPatches = false;
             });
           }
-          return;
         }
       }
     }
 
-    // No patches found
+    // Update patch count from current state
+    final patches = ref.read(patchesProvider);
     if (mounted) {
-      setState(() => _loadingPatches = false);
+      setState(() {
+        _patchCount = patches.length;
+        _loadingPatches = false;
+      });
+    }
+  }
+
+  /// Load patches that were previously loaded via Load button and persisted
+  Future<void> _loadPersistedPatches() async {
+    try {
+      final paths = await PatchPersistenceService.loadPatchPaths();
+      debugPrint('[HomeScreen] Loading ${paths.length} persisted patches');
+      
+      for (final path in paths) {
+        try {
+          final file = File(path);
+          if (!await file.exists()) {
+            debugPrint('[HomeScreen] Persisted file not found, removing: $path');
+            await PatchPersistenceService.removePatchPath(path);
+            continue;
+          }
+          
+          final content = await file.readAsString();
+          final parseResult = PatchParser.parseContent(content, path);
+          
+          if (parseResult.success && parseResult.data != null) {
+            // Check if patch already exists (avoid duplicates)
+            final existingPatches = ref.read(patchesProvider);
+            final alreadyLoaded = existingPatches.any((p) => p.filePath == path);
+            if (!alreadyLoaded) {
+              ref.read(patchesProvider.notifier).addPatch(parseResult.data!);
+              debugPrint('[HomeScreen] Restored persisted patch: $path');
+            }
+          }
+        } catch (e) {
+          debugPrint('[HomeScreen] Error loading persisted patch $path: $e');
+        }
+      }
+    } catch (e) {
+      debugPrint('[HomeScreen] Error loading persisted patches: $e');
     }
   }
 
@@ -373,14 +409,22 @@ class _PatchDrawerState extends ConsumerState<_PatchDrawer> {
         if (await file.exists()) {
           debugPrint('[LoadPatch] Reading file directly: $filePath');
           patchContent = await file.readAsString();
-          patchPath = filePath;
+          
+          // Copy to persistent storage so it survives app restarts
+          final persistentPath = await _copyToPersistentStorage(filePath);
+          patchPath = persistentPath ?? filePath;
+          
           debugPrint('[LoadPatch] File content length: ${patchContent.length}');
         } else {
           debugPrint('[LoadPatch] File does not exist, trying patch.txt in directory');
           final patchFile = File('$filePath/patch.txt');
           if (await patchFile.exists()) {
             patchContent = await patchFile.readAsString();
-            patchPath = patchFile.path;
+            
+            // Copy to persistent storage
+            final persistentPath = await _copyToPersistentStorage(patchFile.path);
+            patchPath = persistentPath ?? patchFile.path;
+            
             debugPrint('[LoadPatch] Found patch.txt at: $patchPath');
           } else {
             debugPrint('[LoadPatch] ERROR: No patch.txt found');
@@ -420,6 +464,9 @@ class _PatchDrawerState extends ConsumerState<_PatchDrawer> {
         ref.read(selectedPatchIndexProvider.notifier).state =
             patches.length - 1;
 
+        // Persist the patch path so it survives app restart
+        await PatchPersistenceService.addPatchPath(patchPath);
+
         debugPrint('[LoadPatch] SUCCESS: Patch added. Total patches: ${patches.length}');
         debugPrint('[LoadPatch] Patch blocks: ${parseResult.data!.blocks.length}');
         debugPrint('[LoadPatch] Patch author: ${parseResult.data!.metadata.author}');
@@ -452,14 +499,22 @@ class _PatchDrawerState extends ConsumerState<_PatchDrawer> {
     }
   }
 
-  /// Extract ZIP file to temporary directory and return path
+  /// Extract ZIP file to persistent app directory and return path
   Future<String?> _extractZipPatch(String zipPath) async {
     try {
       final bytes = await File(zipPath).readAsBytes();
       final archive = ZipDecoder().decodeBytes(bytes);
       
-      final tempDir = await getTemporaryDirectory();
-      final extractDir = '${tempDir.path}/patch_${DateTime.now().millisecondsSinceEpoch}';
+      // Use app documents directory for persistence (survives app restarts)
+      final appDir = await getApplicationDocumentsDirectory();
+      final patchesDir = Directory('${appDir.path}/loaded_patches');
+      if (!await patchesDir.exists()) {
+        await patchesDir.create(recursive: true);
+      }
+      
+      // Use original filename as folder name for better identification
+      final zipName = zipPath.split('/').last.replaceAll('.zip', '').replaceAll('.ZIP', '');
+      final extractDir = '${patchesDir.path}/${zipName}_${DateTime.now().millisecondsSinceEpoch}';
       await Directory(extractDir).create(recursive: true);
       
       for (final file in archive) {
@@ -474,10 +529,38 @@ class _PatchDrawerState extends ConsumerState<_PatchDrawer> {
         }
       }
       
-      debugPrint('[LoadPatch] ZIP extracted to: $extractDir');
+      debugPrint('[LoadPatch] ZIP extracted to persistent storage: $extractDir');
       return extractDir;
     } catch (e) {
       debugPrint('[LoadPatch] ZIP extraction error: $e');
+      return null;
+    }
+  }
+
+  /// Copy a patch file to persistent app storage and return the new path
+  Future<String?> _copyToPersistentStorage(String sourcePath) async {
+    try {
+      final sourceFile = File(sourcePath);
+      if (!await sourceFile.exists()) return null;
+      
+      final appDir = await getApplicationDocumentsDirectory();
+      final patchesDir = Directory('${appDir.path}/loaded_patches');
+      if (!await patchesDir.exists()) {
+        await patchesDir.create(recursive: true);
+      }
+      
+      // Create unique folder for this patch
+      final patchName = sourcePath.split('/').last.replaceAll('.txt', '').replaceAll('.TXT', '');
+      final patchDir = Directory('${patchesDir.path}/${patchName}_${DateTime.now().millisecondsSinceEpoch}');
+      await patchDir.create(recursive: true);
+      
+      final destPath = '${patchDir.path}/patch.txt';
+      await sourceFile.copy(destPath);
+      
+      debugPrint('[LoadPatch] Copied patch to persistent storage: $destPath');
+      return destPath;
+    } catch (e) {
+      debugPrint('[LoadPatch] Error copying to persistent storage: $e');
       return null;
     }
   }
