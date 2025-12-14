@@ -550,14 +550,22 @@ class _PatchesTab extends ConsumerWidget {
         if (await file.exists()) {
           debugPrint('[LoadPatch] Reading file directly: $filePath');
           patchContent = await file.readAsString();
-          patchPath = filePath;
+          
+          // Copy to persistent storage so it survives app restarts
+          final persistentPath = await _copyToPersistentStorage(filePath);
+          patchPath = persistentPath ?? filePath;
+          
           debugPrint('[LoadPatch] File content length: ${patchContent.length}');
         } else {
           debugPrint('[LoadPatch] File does not exist, trying patch.txt in directory');
           final patchFile = File('$filePath/patch.txt');
           if (await patchFile.exists()) {
             patchContent = await patchFile.readAsString();
-            patchPath = patchFile.path;
+            
+            // Copy to persistent storage
+            final persistentPath = await _copyToPersistentStorage(patchFile.path);
+            patchPath = persistentPath ?? patchFile.path;
+            
             debugPrint('[LoadPatch] Found patch.txt at: $patchPath');
           } else {
             debugPrint('[LoadPatch] ERROR: No patch.txt found');
@@ -625,14 +633,22 @@ class _PatchesTab extends ConsumerWidget {
     }
   }
 
-  /// Extract ZIP file to temporary directory and return path
+  /// Extract ZIP file to persistent app directory and return path
   static Future<String?> _extractZipPatch(String zipPath) async {
     try {
       final bytes = await File(zipPath).readAsBytes();
       final archive = ZipDecoder().decodeBytes(bytes);
       
-      final tempDir = await getTemporaryDirectory();
-      final extractDir = '${tempDir.path}/patch_${DateTime.now().millisecondsSinceEpoch}';
+      // Use app documents directory for persistence (survives app restarts)
+      final appDir = await getApplicationDocumentsDirectory();
+      final patchesDir = Directory('${appDir.path}/loaded_patches');
+      if (!await patchesDir.exists()) {
+        await patchesDir.create(recursive: true);
+      }
+      
+      // Use original filename as folder name for better identification
+      final zipName = zipPath.split('/').last.replaceAll('.zip', '').replaceAll('.ZIP', '');
+      final extractDir = '${patchesDir.path}/${zipName}_${DateTime.now().millisecondsSinceEpoch}';
       await Directory(extractDir).create(recursive: true);
       
       for (final file in archive) {
@@ -647,10 +663,38 @@ class _PatchesTab extends ConsumerWidget {
         }
       }
       
-      debugPrint('[LoadPatch] ZIP extracted to: $extractDir');
+      debugPrint('[LoadPatch] ZIP extracted to persistent storage: $extractDir');
       return extractDir;
     } catch (e) {
       debugPrint('[LoadPatch] ZIP extraction error: $e');
+      return null;
+    }
+  }
+
+  /// Copy a patch file to persistent app storage and return the new path
+  static Future<String?> _copyToPersistentStorage(String sourcePath) async {
+    try {
+      final sourceFile = File(sourcePath);
+      if (!await sourceFile.exists()) return null;
+      
+      final appDir = await getApplicationDocumentsDirectory();
+      final patchesDir = Directory('${appDir.path}/loaded_patches');
+      if (!await patchesDir.exists()) {
+        await patchesDir.create(recursive: true);
+      }
+      
+      // Create unique folder for this patch
+      final patchName = sourcePath.split('/').last.replaceAll('.txt', '').replaceAll('.TXT', '');
+      final patchDir = Directory('${patchesDir.path}/${patchName}_${DateTime.now().millisecondsSinceEpoch}');
+      await patchDir.create(recursive: true);
+      
+      final destPath = '${patchDir.path}/patch.txt';
+      await sourceFile.copy(destPath);
+      
+      debugPrint('[LoadPatch] Copied patch to persistent storage: $destPath');
+      return destPath;
+    } catch (e) {
+      debugPrint('[LoadPatch] Error copying to persistent storage: $e');
       return null;
     }
   }
