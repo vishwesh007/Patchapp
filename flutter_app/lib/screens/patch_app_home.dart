@@ -13,6 +13,7 @@ import 'package:patch_parser/parser/patch_parser.dart';
 import 'package:patch_parser/providers/state_providers.dart';
 import 'package:patch_parser/engine/executor.dart';
 import 'package:patch_parser/services/asset_extractor.dart';
+import 'package:patch_parser/services/patch_persistence.dart';
 import 'package:patch_parser/widgets/liquid_glass.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -54,11 +55,13 @@ class _PatchAppHomeState extends ConsumerState<PatchAppHome> {
             _loadingPatches = false;
           });
         }
-        return;
       }
     } catch (e) {
       debugPrint('Failed to load bundled patches: $e');
     }
+
+    // Load persisted patches from SharedPreferences
+    await _loadPersistedPatches();
 
     final possiblePaths = [
       '/storage/emulated/0/Patchapp/patches',
@@ -77,13 +80,53 @@ class _PatchAppHomeState extends ConsumerState<PatchAppHome> {
               _loadingPatches = false;
             });
           }
-          return;
         }
       }
     }
 
+    // Update patch count from current state
+    final patches = ref.read(patchesProvider);
     if (mounted) {
-      setState(() => _loadingPatches = false);
+      setState(() {
+        _patchCount = patches.length;
+        _loadingPatches = false;
+      });
+    }
+  }
+
+  /// Load patches that were previously loaded via Load button and persisted
+  Future<void> _loadPersistedPatches() async {
+    try {
+      final paths = await PatchPersistenceService.loadPatchPaths();
+      debugPrint('[PatchAppHome] Loading ${paths.length} persisted patches');
+      
+      for (final path in paths) {
+        try {
+          final file = File(path);
+          if (!await file.exists()) {
+            debugPrint('[PatchAppHome] Persisted file not found, removing: $path');
+            await PatchPersistenceService.removePatchPath(path);
+            continue;
+          }
+          
+          final content = await file.readAsString();
+          final parseResult = PatchParser.parseContent(content, path);
+          
+          if (parseResult.success && parseResult.data != null) {
+            // Check if patch already exists (avoid duplicates)
+            final existingPatches = ref.read(patchesProvider);
+            final alreadyLoaded = existingPatches.any((p) => p.filePath == path);
+            if (!alreadyLoaded) {
+              ref.read(patchesProvider.notifier).addPatch(parseResult.data!);
+              debugPrint('[PatchAppHome] Restored persisted patch: $path');
+            }
+          }
+        } catch (e) {
+          debugPrint('[PatchAppHome] Error loading persisted patch $path: $e');
+        }
+      }
+    } catch (e) {
+      debugPrint('[PatchAppHome] Error loading persisted patches: $e');
     }
   }
 
@@ -539,6 +582,9 @@ class _PatchesTab extends ConsumerWidget {
         ref.read(patchesProvider.notifier).addPatch(parseResult.data!);
         final patches = ref.read(patchesProvider);
         ref.read(selectedPatchIndexProvider.notifier).state = patches.length - 1;
+        
+        // Persist the patch path so it survives app restart
+        await PatchPersistenceService.addPatchPath(patchPath);
         
         debugPrint('[LoadPatch] SUCCESS: Patch added. Total patches: ${patches.length}');
         debugPrint('[LoadPatch] Patch blocks: ${parseResult.data!.blocks.length}');
